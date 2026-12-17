@@ -634,6 +634,7 @@ public class DataHelper {
                             o.optBoolean("semAula", false),
                             o.optBoolean("textoLivre", false)
                     );
+                    au.corBarra = o.optInt("corBarra", 0);
                     aulas.add(au);
                 }
                 mapa.put(dia, aulas);
@@ -657,6 +658,7 @@ public class DataHelper {
                     o.put("sala", a.getSala());
                     o.put("semAula", a.isSemAula());
                     o.put("textoLivre", a.isTextoLivre());
+                    o.put("corBarra", a.corBarra);
                     arr.put(o);
                 }
                 root.put(e.getKey(), arr);
@@ -676,7 +678,11 @@ public class DataHelper {
 
         // 2) Grade padrão
         Map<String, List<Aula>> g = GRADE.get(turma);
-        if (g != null) return g;
+        if (g != null) {
+            Map<String, List<Aula>> copia = new LinkedHashMap<>();
+            for (Map.Entry<String, List<Aula>> e : g.entrySet()) copia.put(e.getKey(), new ArrayList<>(e.getValue()));
+            return copia;
+        }
 
         // 3) Fallback
         return padrao();
@@ -1014,142 +1020,12 @@ public class DataHelper {
     // ============================================================
     // CORES POR MATERIA + PROFESSOR
     // ============================================================
+    private static final class PadraoHolder {
+        static final ColorTheme TEMA = new ColorTheme(160, 70, 50, true, true);
+    }
+
     public static int getCorMateria(String materia, String professor) {
-        if (materia == null) return 0xFF2A2A2A;
-        if (professor == null) professor = "";
-
-        String m = materia.toUpperCase().trim();
-        String p = professor.trim();
-
-        // BIO
-        if (m.equals("BIO")) {
-            if (p.equals("Dayse"))   return 0xFFFFDC64;
-            if (p.equals("Thays"))   return 0xFFFFBE8C;
-            if (p.equals("Eraldo"))  return 0xFFE1A58C;
-        }
-        // MAT
-        if (m.equals("MAT")) {
-            if (p.equals("Ana Paula")) return 0xFF4BA5DC;
-            if (p.equals("Jailson"))   return 0xFF3769BE;
-            if (p.equals("C\u00e1ssia")) return 0xFF5AB4DC;
-            if (p.equals("C\u00c1SSIA")) return 0xFF5AB4DC;
-            if (p.equals("Widjane"))   return 0xFFAFB9B4;
-            if (p.equals("Emerson"))   return 0xFF4B9BCD;
-            if (p.equals("Josenildo")) return 0xFF82AF7D;
-            if (p.equals("\u00c1lvaro")) return 0xFF377DB9;
-        }
-        // F\u00cdS
-        if (m.equals("F\u00cdS") || m.equals("FIS")) {
-            if (p.equals("Camila"))  return 0xFFC87391;
-            if (p.equals("Herbert")) return 0xFFAF788C;
-            if (p.equals("Widjane")) return 0xFFB47D91;
-        }
-        // ART
-        if (m.equals("ART")) {
-            if (p.equals("C\u00edcera"))   return 0xFFDC9173;
-            if (p.equals("Thayse"))    return 0xFFF5AF87;
-            if (p.equals("Henrique"))  return 0xFFE1A050;
-        }
-        // QUI
-        if (m.equals("QUI") || m.equals("QU\u00cd")) {
-            if (p.equals("Helo\u00edza")) return 0xFFBED7A0;
-            if (p.equals("Jhosi"))    return 0xFFA5C869;
-            if (p.equals("Caio"))     return 0xFF419BB4;
-            if (p.equals("Erivaldo")) return 0xFF9BBE7D;
-        }
-        // APROF
-        if (m.equals("APROF")) {
-            if (p.equals("Niedja"))   return 0xFF8CBE7D;
-            if (p.equals("Dayse"))    return 0xFFCDD27D;
-            if (p.equals("Moral"))    return 0xFF2D64AF;
-            if (p.equals("C\u00e1ssia") || p.equals("C\u00c1SSIA")) return 0xFF5F9BD2;
-            if (p.equals("J\u00e9ssica")) return 0xFFAACDA5;
-            if (p.equals("Jailson"))  return 0xFF647DCD;
-            if (p.equals("Erivaldo")) return 0xFF87B46E;
-        }
-        // PORT
-        if (m.equals("PORT")) {
-            if (p.equals("Judy"))     return 0xFFAFAFDC;
-            if (p.equals("Luciano"))  return 0xFFDC9187;
-            if (p.equals("Rozi"))     return 0xFFD77D73;
-            if (p.equals("Danilo"))   return 0xFFCD7D73;
-            if (p.equals("Silvana"))  return 0xFF5A9BC8;
-        }
-        // PDV
-        if (m.equals("PDV")) {
-            if (p.equals("Herbert"))   return 0xFF8796CD;
-            if (p.equals("Judy"))      return 0xFFDCAAB9;
-            if (p.equals("Thayse"))    return 0xFFB4A5D7;
-            if (p.equals("Ana Paula")) return 0xFF91A5D7;
-            if (p.equals("D\u00e9bora"))  return 0xFFAF82CD;
-            if (p.equals("Douglas"))   return 0xFF649BD2;
-            if (p.equals("Roberto"))   return 0xFF64AFDC;
-            if (p.equals("Silvana"))   return 0xFF509BD2;
-            if (p.equals("\u00c1lvaro"))  return 0xFF2873AF;
-            if (p.equals("Cl\u00e1udia"))  return 0xFFCDAA64;
-        }
-        // PRAT
-        if (m.equals("PRAT")) {
-            if (p.equals("Helo\u00edza")) return 0xFFAFD2AF;
-            if (p.equals("Robson"))   return 0xFFEB9B69;
-            if (p.equals("Josenildo") || p.equals("Jos\u00e9 Nildo")) return 0xFF96BE87;
-            if (p.equals("Camila"))   return 0xFFC8879B;
-            if (p.equals("Ana Luiza")) return 0xFFB47DAF;
-            if (p.equals("\u00c1lvaro"))  return 0xFF69A0C8;
-            if (p.equals("Cl\u00e1udia"))  return 0xFFE1B978;
-        }
-        // TAC
-        if (m.equals("TAC")) {
-            if (p.equals("Dayse"))   return 0xFFF5CD55;
-            if (p.equals("Danilo"))  return 0xFFCD9182;
-            if (p.equals("Moral"))   return 0xFF2D87B9;
-        }
-        // ING
-        if (m.equals("ING")) {
-            if (p.equals("Cl\u00e1udia") || p.equals("Claudia")) return 0xFFEBC364;
-            if (p.equals("Robson"))  return 0xFFDC9173;
-        }
-        // GEO
-        if (m.equals("GEO")) {
-            if (p.equals("Moral"))   return 0xFF649BBE;
-            if (p.equals("J\u00e9ssica")) return 0xFF9BCDA0;
-        }
-        // EF
-        if (m.equals("EF")) {
-            if (p.equals("Adriano"))  return 0xFFBEC3B4;
-            if (p.equals("Suyllane") || p.equals("Suylane")) return 0xFF7DC3CD;
-            if (p.equals("Douglas"))  return 0xFF739BC3;
-        }
-        // PIT
-        if (m.equals("PIT")) {
-            if (p.equals("Adriano")) return 0xFFAFB9AA;
-            if (p.equals("D\u00e9bora"))  return 0xFFC89BB9;
-            if (p.equals("Robson"))  return 0xFFC37D87;
-            if (p.equals("Douglas")) return 0xFF417DBE;
-            if (p.equals("Suyllane")) return 0xFF73A5CD;
-        }
-        // FIL
-        if (m.equals("FIL")) {
-            if (p.equals("M\u00e1rcia")) return 0xFFDCCD9B;
-        }
-        // HIS
-        if (m.equals("HIS")) {
-            if (p.equals("Roberto")) return 0xFF78A569;
-            if (p.equals("Moral"))   return 0xFF507DAF;
-            if (p.equals("Niedja"))  return 0xFF78A569;
-        }
-        // SOC
-        if (m.equals("SOC")) {
-            if (p.equals("Ana Luiza")) return 0xFFAF7DB9;
-        }
-
-        // Fallback: cor neutra
-        if (m.equals("SEM AULA") || m.equals("INTERVALO") || m.equals("SAIDA") || m.equals("SA\u00cdDA")) {
-            return 0xFF2A2A2A;
-        }
-
-        // Se chegou aqui, retorna cinza padrao
-        return 0xFF3A3A3A;
+        return PadraoHolder.TEMA.getCorMateriaPadrao(materia, professor);
     }
 
     // ============================================================
@@ -1679,4 +1555,180 @@ public class DataHelper {
         ));
         GRADE.put("3C VES", t3CVES);
     }
+
+    // ============================================================
+    // D1: lista de materias e professores para o dropdown de editar aula
+    // ============================================================
+    public static java.util.List<String> getTodasMaterias() {
+        java.util.Set<String> set = new java.util.LinkedHashSet<>();
+        for (java.util.Map<String, java.util.List<Aula>> turma : GRADE.values()) {
+            for (java.util.List<Aula> aulas : turma.values()) {
+                for (Aula a : aulas) {
+                    String d = a.getDisciplina();
+                    if (d == null) continue;
+                    if (d.equalsIgnoreCase("INTERVALO") || d.equalsIgnoreCase("SAÍDA") || d.equalsIgnoreCase("SAIDA") || d.equalsIgnoreCase("SEM AULA")) continue;
+                    set.add(d);
+                }
+            }
+        }
+        return new java.util.ArrayList<>(set);
+    }
+
+    public static java.util.List<String> getProfessoresDaMateria(String materia) {
+        java.util.Set<String> set = new java.util.LinkedHashSet<>();
+        if (materia == null) return new java.util.ArrayList<>(set);
+        for (java.util.Map<String, java.util.List<Aula>> turma : GRADE.values()) {
+            for (java.util.List<Aula> aulas : turma.values()) {
+                for (Aula a : aulas) {
+                    if (materia.equalsIgnoreCase(a.getDisciplina())) {
+                        String p = a.getProfessor();
+                        if (p != null && !p.isEmpty() && !p.equals("-")) set.add(p);
+                    }
+                }
+            }
+        }
+        return new java.util.ArrayList<>(set);
+    }
+
+
+    // ============================================================
+    // D1: editar professor (nome, disciplinas, horarios)
+    // ============================================================
+    public static void atualizarNomeProfessor(android.content.Context ctx, String nomeAntigo, String novoNome) {
+        if (nomeAntigo == null || novoNome == null) return;
+        if (nomeAntigo.equals(novoNome)) return;
+        // Percorre a GRADE
+        for (java.util.Map<String, java.util.List<Aula>> turma : GRADE.values()) {
+            for (java.util.List<Aula> aulas : turma.values()) {
+                for (Aula a : aulas) {
+                    if (nomeAntigo.equals(a.getProfessor())) {
+                        Aula nova = new Aula(a.getHorario(), a.getDisciplina(), novoNome, a.getSala(),
+                                a.isSemAula(), a.isTextoLivre());
+                        // substitui na lista
+                        int idx = aulas.indexOf(a);
+                        if (idx >= 0) aulas.set(idx, nova);
+                    }
+                }
+            }
+        }
+        // Salva no JSON (se existir)
+        try {
+            java.util.Map<String, java.util.List<Aula>> todos = getTodos(ctx, getTurmaAtual(ctx));
+            salvar(ctx, todos);
+        } catch (Exception ignored) {}
+    }
+
+    public static void atualizarDisciplinasProfessor(android.content.Context ctx, String nome, java.util.List<String> novasDisciplinas) {
+        if (nome == null || novasDisciplinas == null) return;
+        // Nao mexe nas aulas existentes; so atualiza a lista de disciplinas do professor
+        // (o ProfessorModel e recriado a partir da GRADE, entao nao precisa salvar)
+        // Mas se o usuario quiser que as aulas mudem de disciplina, isso e feito no editar aula.
+        // Aqui so garantimos que o professor existe na GRADE (nada a fazer).
+    }
+
+    public static void atualizarHorarioAulaProfessor(android.content.Context ctx, String nome, String horarioAntigo, String novoHorario) {
+        if (nome == null || horarioAntigo == null || novoHorario == null) return;
+        for (java.util.Map<String, java.util.List<Aula>> turma : GRADE.values()) {
+            for (java.util.List<Aula> aulas : turma.values()) {
+                for (int i = 0; i < aulas.size(); i++) {
+                    Aula a = aulas.get(i);
+                    if (nome.equals(a.getProfessor()) && horarioAntigo.equals(a.getHorario())) {
+                        Aula nova = new Aula(novoHorario, a.getDisciplina(), a.getProfessor(), a.getSala(),
+                                a.isSemAula(), a.isTextoLivre());
+                        aulas.set(i, nova);
+                    }
+                }
+            }
+        }
+        try {
+            java.util.Map<String, java.util.List<Aula>> todos = getTodos(ctx, getTurmaAtual(ctx));
+            salvar(ctx, todos);
+        } catch (Exception ignored) {}
+    }
+
+    private static String getTurmaAtual(android.content.Context ctx) {
+        return ctx.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+                .getString("turma_usuario", "1A MAT");
+    }
+
+
+    // ============================================================
+    // D1: "mudar em todos" - troca materia e professor em todas as aulas
+    // ============================================================
+    public static void atualizarEmTodos(android.content.Context ctx, String materiaAntiga, String professorAntigo,
+                                        String novaMateria, String novoProfessor, int novaCor, String dia) {
+        if (materiaAntiga == null || materiaAntiga.trim().isEmpty()) return;
+        if (professorAntigo == null) professorAntigo = "";
+        if (novaMateria == null) novaMateria = "";
+        if (novoProfessor == null) novoProfessor = "";
+        if (novaMateria.trim().isEmpty()) return;
+        if (materiaAntiga.equals(novaMateria) && professorAntigo.equals(novoProfessor)) return;
+        if (materiaAntiga.equalsIgnoreCase("INTERVALO") || materiaAntiga.equalsIgnoreCase("SAÍDA")
+                || materiaAntiga.equalsIgnoreCase("SAIDA") || materiaAntiga.equalsIgnoreCase("SEM AULA")) return;
+
+        Map<String, List<Aula>> todos = getTodos(ctx, getTurmaAtual(ctx));
+        boolean mudou = false;
+        // So o dia atual
+        List<Aula> aulas = todos.get(dia);
+        if (aulas != null) {
+            for (int i = 0; i < aulas.size(); i++) {
+                Aula a = aulas.get(i);
+                if (a.isSemAula()) continue;
+                if (a.isTextoLivre()) continue; // nao afeta texto livre
+                if (!materiaAntiga.equals(a.getDisciplina())) continue;
+                // (nao checa o professor: troca toda a materia do dia)
+                Aula nova = new Aula(a.getHorario(), novaMateria, novoProfessor, a.getSala(),
+                        false, a.isTextoLivre());
+                nova.corBarra = novaCor;
+                aulas.set(i, nova);
+                mudou = true;
+            }
+        }
+        if (mudou) salvar(ctx, todos);
+    }
+
+    // ============================================================
+    // D1: cor da barra do professor (individual)
+    // ============================================================
+    public static void atualizarCorBarraProfessor(android.content.Context ctx, String professor, int cor) {
+        if (professor == null) return;
+        for (java.util.Map<String, java.util.List<Aula>> turma : GRADE.values()) {
+            for (java.util.List<Aula> aulas : turma.values()) {
+                for (Aula a : aulas) {
+                    if (professor.equals(a.getProfessor())) {
+                        a.corBarra = cor;
+                    }
+                }
+            }
+        }
+        try {
+            java.util.Map<String, java.util.List<Aula>> todos = getTodos(ctx, getTurmaAtual(ctx));
+            salvar(ctx, todos);
+        } catch (Exception ignored) {}
+    }
+
+
+    // ============================================================
+    // Troca TODAS as aulas com o mesmo aulaId (mesmo prof + mesma materia)
+    // ============================================================
+    public static void atualizarPorId(android.content.Context ctx, String aulaIdAntigo,
+                                      String novaMateria, String novoProfessor, int novaCor) {
+        if (aulaIdAntigo == null || aulaIdAntigo.isEmpty()) return;
+        Map<String, List<Aula>> todos = getTodos(ctx, getTurmaAtual(ctx));
+        boolean mudou = false;
+        for (List<Aula> aulas : todos.values()) {
+            for (int i = 0; i < aulas.size(); i++) {
+                Aula a = aulas.get(i);
+                if (a.isSemAula() || a.isTextoLivre()) continue;
+                if (!aulaIdAntigo.equals(a.aulaId())) continue;
+                Aula nova = new Aula(a.getHorario(), novaMateria, novoProfessor, a.getSala(),
+                        false, a.isTextoLivre());
+                nova.corBarra = novaCor;
+                aulas.set(i, nova);
+                mudou = true;
+            }
+        }
+        if (mudou) salvar(ctx, todos);
+    }
+
 }

@@ -13,7 +13,7 @@ import com.santosdumont.R;
 
 public class AvisoHelper {
 
-    public static final int SEGUNDOS_BLOQUEIO = 10;
+    public static final int SEGUNDOS_BLOQUEIO = 3;
 
     private static boolean emAndamento = false;
 
@@ -69,13 +69,13 @@ public class AvisoHelper {
                     } else {
                         btnEntendi.setText("Entendi");
                         btnEntendi.setEnabled(true);
-                        btnEntendi.setOnClickListener(v -> dialog.dismiss());
+                        btnEntendi.setOnClickListener(v -> com.santosdumont.motion.DialogMotion.dismiss(dialog));
                     }
                 }
             };
             handler.postDelayed(tick, 1000);
         }
 
-        dialog.show();
+        com.santosdumont.motion.DialogMotion.showFrom(dialog, null, 250);
     }
 }

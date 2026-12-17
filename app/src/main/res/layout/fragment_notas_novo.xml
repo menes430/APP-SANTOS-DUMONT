@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/sd_bg" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="20dp" android:paddingBottom="110dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Minhas Notas" android:textColor="@color/sd_white"
+            android:textSize="24sp" android:textStyle="bold" android:layout_marginBottom="16dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+                app:strokeWidth="0dp" app:cardBackgroundColor="@color/sd_green_card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Maior nota" android:textColor="@color/sd_white" android:textSize="14sp" android:alpha="0.8"/>
+                    <TextView android:id="@+id/tvMaiorMateria" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="—" android:textColor="@color/sd_white" android:textSize="18sp" android:textStyle="bold"
+                        android:maxLines="1" android:ellipsize="end" android:layout_marginTop="4dp"/>
+                    <TextView android:id="@+id/tvMaiorNota" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0.0" android:textColor="@color/sd_white" android:textSize="36sp" android:textStyle="bold"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+                app:strokeWidth="0dp" app:cardBackgroundColor="@color/sd_red_card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Pior nota" android:textColor="@color/sd_white" android:textSize="14sp" android:alpha="0.8"/>
+                    <TextView android:id="@+id/tvPiorMateria" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="—" android:textColor="@color/sd_white" android:textSize="18sp" android:textStyle="bold"
+                        android:maxLines="1" android:ellipsize="end" android:layout_marginTop="4dp"/>
+                    <TextView android:id="@+id/tvPiorNota" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0.0" android:textColor="@color/sd_white" android:textSize="36sp" android:textStyle="bold"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Notas por matéria" android:textColor="@color/sd_white"
+            android:textSize="18sp" android:textStyle="bold"
+            android:layout_marginTop="24dp" android:layout_marginBottom="12dp"/>
+        <LinearLayout android:id="@+id/listaNotas" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"/>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

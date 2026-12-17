@@ -94,7 +94,6 @@ public class HomeFragment extends Fragment {
         View cardProxima = view.findViewById(R.id.cardProximaAula);
         if (cardProxima != null) {
             cardProxima.setOnClickListener(v -> {
-                ThemeHelper.scaleClick(v);
                 if (getActivity() instanceof com.santosdumont.activities.ShellActivity) {
                     androidx.fragment.app.Fragment destino;
                     if (idxInfo == 1) {
@@ -156,46 +155,188 @@ public class HomeFragment extends Fragment {
     private void iniciarAnimacaoInfo(View view) {
         if (txtMateriaProxima == null || txtTituloProxima == null) return;
 
-        final String labelAula = "Pr\u00f3xima Aula";
-        final String labelMerenda = "Merenda de Hoje";
-        final String merendaTexto = getMerendaDoDia();
-
         idxInfo = 0;
+        configurarSwipeInfo(view);
 
         runnableAula = new Runnable() {
             @Override
             public void run() {
-                idxInfo = (idxInfo + 1) % 2;
-
-                txtMateriaProxima.animate()
-                        .alpha(0f)
-                        .setDuration(400)
-                        .withEndAction(() -> {
-                            if (idxInfo == 0) {
-                                atualizarProximaAula();
-                                if (txtTituloProxima != null) txtTituloProxima.setText(labelAula);
-                            } else {
-                                if (txtTituloProxima != null) txtTituloProxima.setText(labelMerenda);
-                                txtMateriaProxima.setText(merendaTexto);
-                            }
-                            txtMateriaProxima.animate().alpha(1f).setDuration(400).start();
-                        })
-                        .start();
-
-                handlerAula.postDelayed(this, 4000);
+                mostrarInfo((idxInfo + 1) % 2, -1);
+                handlerAula.postDelayed(this, 3000);
             }
         };
-        handlerAula.postDelayed(runnableAula, 4000);
+        handlerAula.postDelayed(runnableAula, 3000);
     }
 
-    // ============================================================
-    // SECAO EM BREVE
-    // ============================================================
+    private void mostrarInfo(final int novoIdx) {
+        mostrarInfo(novoIdx, -1);
+    }
+
+    private void mostrarInfo(final int novoIdx, final int direcao) {
+        if (txtMateriaProxima == null || txtTituloProxima == null) return;
+        final float dp = getResources().getDisplayMetrics().density;
+        final float desloc = 40 * dp;
+        final float saida = (direcao >= 0) ? desloc : -desloc;
+        final float entrada = -saida;
+        idxInfo = novoIdx;
+
+        txtTituloProxima.animate().alpha(0f).translationX(saida).setDuration(180)
+                .withEndAction(() -> {
+                    if (idxInfo == 0) {
+                        txtTituloProxima.setText("Pr\u00f3xima Aula");
+                        atualizarHorarioInfo();
+                    } else {
+                        txtTituloProxima.setText("Merenda de Hoje");
+                        if (txtHorarioAula != null) txtHorarioAula.setText("Hoje");
+                    }
+                    txtTituloProxima.setTranslationX(entrada);
+                    txtTituloProxima.animate().alpha(1f).translationX(0f).setDuration(220).start();
+                }).start();
+
+        txtMateriaProxima.animate().alpha(0f).translationX(saida).setDuration(220)
+                .withEndAction(() -> {
+                    if (idxInfo == 0) {
+                        atualizarProximaAula();
+                    } else {
+                        txtMateriaProxima.setText(getMerendaDoDia());
+                    }
+                    txtMateriaProxima.setTranslationX(entrada);
+                    txtMateriaProxima.animate().alpha(1f).translationX(0f).setDuration(260).start();
+                }).start();
+    }
+
+    private void atualizarHorarioInfo() {
+        if (txtHorarioAula == null) return;
+        if (idxInfo == 1) { txtHorarioAula.setText("Hoje"); return; }
+        txtHorarioAula.setText(proximaHora());
+    }
+
+    private String proximaHora() {
+        try {
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            int dow = c.get(java.util.Calendar.DAY_OF_WEEK);
+            if (dow < java.util.Calendar.MONDAY || dow > java.util.Calendar.FRIDAY) return "--:--";
+            String turma = prefs.getString("turma_usuario", "1A MAT");
+            String[] dias = {"Segunda", "Ter\u00e7a", "Quarta", "Quinta", "Sexta"};
+            String dia = dias[dow - java.util.Calendar.MONDAY];
+            java.util.List<Aula> aulas = com.santosdumont.utils.DataCache.getHorarios(requireContext(), turma, dia);
+            if (aulas == null) return "--:--";
+            int agora = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+            for (Aula a : aulas) {
+                if (a.isSemAula() || a.isTextoLivre()) continue;
+                String disc = a.getDisciplina();
+                if (disc == null) continue;
+                if (disc.equalsIgnoreCase("INTERVALO") || disc.equalsIgnoreCase("SA\u00cdDA") || disc.equalsIgnoreCase("SAIDA")) continue;
+                int m = parseHora(a.getHorario());
+                if (m < 0) continue;
+                if (m >= agora) return a.getHorario();
+            }
+        } catch (Exception ignored) {}
+        return "--:--";
+    }
+
+    private int parseHora(String h) {
+        if (h == null) return -1;
+        h = h.trim().replace("h", ":").replace("H", ":");
+        int dash = h.indexOf("-");
+        if (dash > 0) h = h.substring(0, dash).trim();
+        int colon = h.indexOf(":");
+        if (colon <= 0) return -1;
+        try {
+            int hh = Integer.parseInt(h.substring(0, colon).trim());
+            String mmStr = h.substring(colon + 1).trim();
+            int mm = mmStr.isEmpty() ? 0 : Integer.parseInt(mmStr);
+            return hh * 60 + mm;
+        } catch (Exception e) { return -1; }
+    }
+
+    private void configurarSwipeInfo(View view) {
+        final View card = view.findViewById(R.id.cardProximaAula);
+        if (card == null) return;
+        final android.widget.TextView alvoMateria = txtMateriaProxima;
+        final android.widget.TextView alvoTitulo = txtTituloProxima;
+        if (alvoMateria == null || alvoTitulo == null) return;
+
+        final float limiar = 100 * getResources().getDisplayMetrics().density;
+        final float[] downX = {0f};
+        final float[] downY = {0f};
+        final float[] startTxM = {0f};
+        final float[] startTxT = {0f};
+        final boolean[] arrastando = {false};
+        final boolean[] decidido = {false};
+
+        card.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX[0] = event.getX();
+                    downY[0] = event.getY();
+                    startTxM[0] = alvoMateria.getTranslationX();
+                    startTxT[0] = alvoTitulo.getTranslationX();
+                    arrastando[0] = false;
+                    decidido[0] = false;
+                    return true;
+
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    float dX = event.getX() - downX[0];
+                    float dY = event.getY() - downY[0];
+                    if (!decidido[0] && (Math.abs(dX) > 16 || Math.abs(dY) > 16)) {
+                        decidido[0] = true;
+                        arrastando[0] = Math.abs(dX) > Math.abs(dY);
+                    }
+                    if (arrastando[0]) {
+                        float novoM = startTxM[0] + dX;
+                        float novoT = startTxT[0] + dX;
+                        alvoMateria.setTranslationX(novoM);
+                        alvoTitulo.setTranslationX(novoT);
+                        float fade = 1f - Math.min(0.6f, Math.abs(novoM) / (limiar * 2.5f));
+                        alvoMateria.setAlpha(fade);
+                        alvoTitulo.setAlpha(fade);
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                        return true;
+                    }
+                    return true;
+                }
+
+                case android.view.MotionEvent.ACTION_UP: {
+                    float dX = event.getX() - downX[0];
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                    if (arrastando[0] && Math.abs(dX) > limiar) {
+                        handlerAula.removeCallbacks(runnableAula);
+                        int novoIdx = (idxInfo == 0) ? 1 : 0;
+                        int direcao = (dX < 0) ? -1 : +1;
+                        alvoMateria.animate().translationX(0f).alpha(1f).setDuration(150).start();
+                        alvoTitulo.animate().translationX(0f).alpha(1f).setDuration(150).start();
+                        mostrarInfo(novoIdx, direcao);
+                        handlerAula.postDelayed(runnableAula, 8000);
+                    } else if (arrastando[0]) {
+                        alvoMateria.animate().translationX(0f).alpha(1f).setDuration(200).start();
+                        alvoTitulo.animate().translationX(0f).alpha(1f).setDuration(200).start();
+                    } else {
+                        v.performClick();
+                    }
+                    arrastando[0] = false;
+                    decidido[0] = false;
+                    return true;
+                }
+
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                    alvoMateria.animate().translationX(0f).alpha(1f).setDuration(200).start();
+                    alvoTitulo.animate().translationX(0f).alpha(1f).setDuration(200).start();
+                    arrastando[0] = false;
+                    decidido[0] = false;
+                    return true;
+            }
+            return false;
+        });
+    }
+
     private void configurarSecaoEmBreve(View view) {
         RecyclerView rvIdeias = view.findViewById(R.id.rvIdeias);
         if (rvIdeias == null) return;
 
         rvIdeias.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        rvIdeias.setHasFixedSize(true);
 
         List<IdeiaModel> ideias = new ArrayList<>();
         ideias.add(new IdeiaModel("[\uD83D\uDDFA\uFE0F]", getString(R.string.ideia_mapa),       getString(R.string.ideia_mapa_desc)));
@@ -273,6 +414,8 @@ public class HomeFragment extends Fragment {
 
         final ArrayList<CardHomeModel> listaFinal = cards;
         rv.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(requireContext(), 2));
+        rv.setHasFixedSize(true);
+        rv.setItemViewCacheSize(20);
 
         CardHomeAdapter adapter = new CardHomeAdapter(requireContext(), listaFinal, card -> {
             Fragment destino = null;
@@ -288,6 +431,7 @@ public class HomeFragment extends Fragment {
             if (destino != null) trocar(destino);
         });
         rv.setAdapter(adapter);
+        rv.postDelayed(() -> com.santosdumont.motion.Motion.stagger(rv, 40), 100);
 
         // ItemTouchHelper: drag & drop
         ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(
@@ -298,6 +442,7 @@ public class HomeFragment extends Fragment {
                                   @NonNull RecyclerView.ViewHolder target) {
                 int from = vh.getAdapterPosition();
                 int to = target.getAdapterPosition();
+                if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) return false;
                 Collections.swap(listaFinal, from, to);
                 adapter.notifyItemMoved(from, to);
                 return true;
@@ -387,6 +532,7 @@ public class HomeFragment extends Fragment {
 
         android.view.View btnSalvar = root.findViewById(R.id.btnSalvarPerfil);
         android.view.View btnCancelar = root.findViewById(R.id.btnCancelarPerfil);
+
         if (btnCancelar != null) btnCancelar.setOnClickListener(v -> dialog.dismiss());
         if (btnSalvar != null) {
             btnSalvar.setOnClickListener(v -> {
@@ -483,16 +629,16 @@ public class HomeFragment extends Fragment {
         String turma = prefs.getString("turma_usuario", "1A MAT");
         String diaSemana = getDiaSemana();
         if (diaSemana == null) {
-            if (txtTituloProxima != null) txtTituloProxima.setText("Proxima aula");
+            if (txtTituloProxima != null) txtTituloProxima.setText("Pr\u00f3xima Aula");
             txtMateriaProxima.setText("Sem aulas hoje");
             txtProfessorProxima.setText("Bom descanso!");
             txtHorarioAula.setText("--:--");
             return;
         }
-        List<Aula> aulas = DataHelper.getHorarios(requireContext(), turma, diaSemana);
+        List<Aula> aulas = com.santosdumont.utils.DataCache.getHorarios(requireContext(), turma, diaSemana);
 
         if (aulas == null || aulas.isEmpty()) {
-            if (txtTituloProxima != null) txtTituloProxima.setText("Proxima aula");
+            if (txtTituloProxima != null) txtTituloProxima.setText("Pr\u00f3xima Aula");
             txtMateriaProxima.setText("Sem aulas hoje");
             txtProfessorProxima.setText("Bom descanso!");
             txtHorarioAula.setText("--:--");
@@ -512,10 +658,14 @@ public class HomeFragment extends Fragment {
         if (!fimDeSemana) {
             for (Aula a : aulas) {
                 try {
-                    String horarioLimpo = a.getHorario().replace("h", ":").replace("H", ":");
-                    String[] partes = horarioLimpo.split(":");
-                    int hAula = Integer.parseInt(partes[0].trim());
-                    int mAula = partes.length > 1 ? Integer.parseInt(partes[1].trim()) : 0;
+                    String disc = a.getDisciplina();
+                    if (a.isSemAula() || a.isTextoLivre() || disc == null
+                            || disc.equalsIgnoreCase("INTERVALO") || disc.equalsIgnoreCase("SAIDA")
+                            || disc.equalsIgnoreCase("SA\u00cdDA")) continue;
+                    int minAula = parseHora(a.getHorario());
+                    if (minAula < 0) continue;
+                    int hAula = minAula / 60;
+                    int mAula = minAula % 60;
 
                     // Se a aula for depois do horário atual, ela é a próxima
                     if (hAula > horaAtual || (hAula == horaAtual && mAula >= minAtual)) {
@@ -536,7 +686,7 @@ public class HomeFragment extends Fragment {
         }
 
         Aula primeira = proxima;
-        if (txtTituloProxima != null) txtTituloProxima.setText("Proxima aula");
+        if (txtTituloProxima != null) txtTituloProxima.setText("Pr\u00f3xima Aula");
         txtMateriaProxima.setText(DataHelper.getNomeMateriaCompleto(primeira.getDisciplina()));
         txtProfessorProxima.setText("Prof. " + primeira.getProfessor());
         txtHorarioAula.setText(primeira.getHorario());
@@ -564,7 +714,7 @@ public class HomeFragment extends Fragment {
 
     private void atualizarProgressoAula() {
         View v = getView();
-        if (v == null) return;
+        if (v == null || !isAdded()) return;
         android.widget.ProgressBar pb = v.findViewById(R.id.progressProxima);
         if (pb == null) return;
         pb.setMax(100);
@@ -573,28 +723,27 @@ public class HomeFragment extends Fragment {
         String dia = getDiaSemana();
         if (dia == null) { pb.setProgress(0); return; }
 
-        List<Aula> aulas = DataHelper.getHorarios(requireContext(), turma, dia);
+        List<Aula> aulas = com.santosdumont.utils.DataCache.getHorarios(requireContext(), turma, dia);
         if (aulas == null || aulas.isEmpty()) { pb.setProgress(0); return; }
 
-        try {
-            Aula a = aulas.get(0);
-            String[] partes = a.getHorario().split("-");
-            if (partes.length < 2) { pb.setProgress(0); return; }
-            String[] i = partes[0].trim().split(":");
-            String[] f = partes[1].trim().split(":");
-            int ini = Integer.parseInt(i[0]) * 60 + Integer.parseInt(i[1]);
-            int fim = Integer.parseInt(f[0]) * 60 + Integer.parseInt(f[1]);
-            if (fim <= ini) { pb.setProgress(0); return; }
-
-            java.util.Calendar c = java.util.Calendar.getInstance();
-            int agora = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
-            int pct = (int) ((agora - ini) * 100.0 / (fim - ini));
-            if (pct < 0) pct = 0;
-            if (pct > 100) pct = 100;
-            pb.setProgress(pct);
-        } catch (Exception e) {
-            pb.setProgress(0);
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        int agora = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+        int pct = 0;
+        for (Aula a : aulas) {
+            try {
+                String hor = a.getHorario();
+                if (hor == null || !hor.contains("-")) continue;
+                String[] partes = hor.split("-");
+                int ini = parseHora(partes[0]);
+                int fim = parseHora(partes[1]);
+                if (ini < 0 || fim <= ini) continue;
+                if (agora >= ini && agora < fim) {
+                    pct = (int) ((agora - ini) * 100.0 / (fim - ini));
+                    break;
+                }
+            } catch (Exception ignored) {}
         }
+        com.santosdumont.motion.Motion.progress(pb, Math.max(0, Math.min(100, pct)), 600);
     }
 
     private void atualizarMerendaNoCard() {
@@ -603,7 +752,7 @@ public class HomeFragment extends Fragment {
         if (!"Merenda de Hoje".equals(txtTituloProxima.getText().toString())) return;
         String nova = getMerendaDoDia();
         if (!nova.equals(txtMateriaProxima.getText().toString())) {
-            txtMateriaProxima.setText(DataHelper.getNomeMateriaCompleto(nova));
+            txtMateriaProxima.setText(nova);
         }
     }
 
@@ -654,56 +803,100 @@ public class HomeFragment extends Fragment {
     // FREQUENCIA - calcula ou mostra "?" se ainda nao marcou nada
     // ============================================================
     private void atualizarFrequencia(android.view.View rootView) {
-        java.util.Calendar cal = java.util.Calendar.getInstance();
-        int ano = cal.get(java.util.Calendar.YEAR);
-        int mes = cal.get(java.util.Calendar.MONTH);
+        android.widget.TextView tv = rootView.findViewById(R.id.txtFrequencia);
+        android.widget.TextView tvDesc = rootView.findViewById(R.id.txtDescricaoFrequencia);
+        android.view.View card = rootView.findViewById(R.id.cardFrequencia);
+        if (tv == null) return;
 
-        java.util.Map<String, ?> todas = prefs.getAll();
-        int presentes = 0;
-        int faltas = 0;
-        for (java.util.Map.Entry<String, ?> e : todas.entrySet()) {
-            String k = e.getKey();
-            if (k.startsWith("freq_" + ano + "-" + mes + "-")) {
-                Object v = e.getValue();
-                if ("presente".equals(v)) presentes++;
-                else if ("falta".equals(v)) faltas++;
-            }
-        }
-        int total = presentes + faltas;
+        int[] r = calcularPercentualMes();
+        int total = r[0];
+        int presentes = r[1];
+        float pct = total == 0 ? 0f : (presentes * 100f / total);
+        int pctInt = Math.round(pct);
 
-        TextView tv = rootView.findViewById(R.id.txtFrequencia);
-        View card = rootView.findViewById(R.id.cardFrequencia);
+        tv.setText(pctInt + "%");
 
+        String frase;
+        int cor;
         if (total == 0) {
-            if (tv != null) {
-                tv.setText("?");
-                tv.setTextColor(0xFFFFFFFF);
-            }
-            TextView tvDesc = rootView.findViewById(R.id.txtDescricaoFrequencia);
-            if (tvDesc != null) tvDesc.setText("Como est\u00e1 sua frequ\u00eancia?");
+            frase = "Marque presenças para calcular";
+            cor = 0xFFAAB5B2;
+        } else if (pct >= 90f) {
+            frase = "Dentro da meta — Pé-de-Meia e Escola 10 garantidos";
+            cor = 0xFF4ADE80;
+        } else if (pct >= 80f) {
+            frase = "Cuidado: pode perder o Escola 10";
+            cor = 0xFFFBBF24;
+        } else {
+            frase = "Risco: pode perder os dois";
+            cor = 0xFFF87171;
+        }
+        if (tvDesc != null) {
+            tvDesc.setText(frase);
+            tvDesc.setTextColor(cor);
+        }
+        if (card != null) {
+            int corFundo;
+            if (total == 0) corFundo = 0xFF1E1E1E;
+            else if (pct >= 90f) corFundo = 0xFF1B3A2A;
+            else if (pct >= 80f) corFundo = 0xFF3A2F1B;
+            else corFundo = 0xFF3A1B1B;
             if (card instanceof com.google.android.material.card.MaterialCardView) {
-                ((com.google.android.material.card.MaterialCardView) card)
-                        .setCardBackgroundColor(0xFF151B1A);
+                ((com.google.android.material.card.MaterialCardView) card).setCardBackgroundColor(corFundo);
             }
-            return;
         }
+    }
 
-        int pct = (presentes * 100) / total;
-        if (tv != null) {
-            tv.setText(pct + "%");
-            tv.setTextColor(0xFFFFFFFF);
-        }
+    private int[] calcularPercentualMes() {
+        try {
+            android.content.SharedPreferences prefs2 = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE);
+            String turma = prefs2.getString("turma_usuario", "1A MAT");
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            int ano = c.get(java.util.Calendar.YEAR);
+            int mes = c.get(java.util.Calendar.MONTH);
+            c.set(ano, mes, 1);
+            int diasNoMes = c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+            int total = 0, presentes = 0;
+            java.util.Calendar agoraCal = java.util.Calendar.getInstance();
+            final int hojeDia = agoraCal.get(java.util.Calendar.DAY_OF_MONTH);
+            final int agoraMin = agoraCal.get(java.util.Calendar.HOUR_OF_DAY) * 60
+                    + agoraCal.get(java.util.Calendar.MINUTE);
 
-        int corCard;
-        if (pct >= 80)      corCard = 0xFF167B55;
-        else if (pct >= 60) corCard = 0xFF8B6914;
-        else if (pct >= 40) corCard = 0xFFB84A1E;
-        else if (pct >= 20) corCard = 0xFF991B1B;
-        else                corCard = 0xFF660000;
+            for (int dia = 1; dia <= Math.min(diasNoMes, hojeDia); dia++) {
+                java.util.Calendar dc = java.util.Calendar.getInstance();
+                dc.set(ano, mes, dia);
+                int dow = dc.get(java.util.Calendar.DAY_OF_WEEK);
+                if (dow == java.util.Calendar.SATURDAY || dow == java.util.Calendar.SUNDAY) continue;
 
-        if (card instanceof com.google.android.material.card.MaterialCardView) {
-            ((com.google.android.material.card.MaterialCardView) card)
-                    .setCardBackgroundColor(corCard);
+                String nomeDia;
+                switch (dow) {
+                    case java.util.Calendar.MONDAY: nomeDia = "Segunda"; break;
+                    case java.util.Calendar.TUESDAY: nomeDia = "Terça"; break;
+                    case java.util.Calendar.WEDNESDAY: nomeDia = "Quarta"; break;
+                    case java.util.Calendar.THURSDAY: nomeDia = "Quinta"; break;
+                    case java.util.Calendar.FRIDAY: nomeDia = "Sexta"; break;
+                    default: continue;
+                }
+                java.util.List<com.santosdumont.models.Aula> aulas = com.santosdumont.utils.DataCache.getHorarios(requireContext(), turma, nomeDia);
+                if (aulas == null) continue;
+                for (com.santosdumont.models.Aula a : aulas) {
+                    if (a.isSemAula() || a.isTextoLivre()) continue;
+                    String disc = a.getDisciplina();
+                    if (disc == null) continue;
+                    if (disc.equalsIgnoreCase("INTERVALO") || disc.equalsIgnoreCase("SAÍDA") || disc.equalsIgnoreCase("SAIDA")) continue;
+                    if (dia == hojeDia) {
+                        int iniAula = parseHora(a.getHorario());
+                        if (iniAula < 0 || iniAula > agoraMin) continue;
+                    }
+                    total++;
+                    String chave = "freq_" + ano + "-" + mes + "-" + dia + "_" + a.getHorario();
+                    String status = prefs2.getString(chave, null);
+                    if ("presente".equals(status)) presentes++;
+                }
+            }
+            return new int[]{total, presentes};
+        } catch (Exception e) {
+            return new int[]{0, 0};
         }
     }
 
@@ -847,6 +1040,7 @@ public class HomeFragment extends Fragment {
 
     // NOVO: espera o AvisoHelper fechar antes de abrir o DialogPresenca
     private void abrirDialogPresencaQuandoPossivel() {
+        if (!isAdded()) return;
         if (com.santosdumont.utils.AvisoHelper.estahAtivo()) {
             // Tem um aviso na tela; tenta de novo em 500ms
             new android.os.Handler(android.os.Looper.getMainLooper())
@@ -861,6 +1055,10 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (getView() != null && prefs != null) {
+            atualizarFrequencia(getView());
+            if (idxInfo == 0) atualizarProximaAula();
+        }
         try {
             android.content.SharedPreferences p = requireContext()
                     .getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE);

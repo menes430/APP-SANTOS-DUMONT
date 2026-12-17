@@ -72,6 +72,8 @@ public class ThemeEditor {
         ArrayAdapter<String> adp = new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_item, FONTES_NOMES);
         adp.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spFonte.setAdapter(adp);
+
+
         String fonteAtual = ThemePrefs.getFont(ctx);
         for (int i = 0; i < FONTES_VALORES.length; i++) {
             if (FONTES_VALORES[i].equals(fonteAtual)) { spFonte.setSelection(i); break; }
@@ -192,6 +194,26 @@ public class ThemeEditor {
         }
         View btnOk = root.findViewById(R.id.btnOkTema);
         View btnCancelar = root.findViewById(R.id.btnCancelarTema);
+
+
+
+        android.view.View btnReset = root.findViewById(R.id.btnResetarTema);
+        if (btnReset != null) {
+            btnReset.setOnClickListener(v -> {
+                new android.app.AlertDialog.Builder(ctx)
+                    .setTitle("Resetar aparência?")
+                    .setMessage("Volta o tema, a fonte e o carrossel para o padrão.")
+                    .setPositiveButton("Sim", (d, w) -> {
+                        ThemePrefs.resetar(ctx);
+                        dialog.dismiss();
+                        if (ctx instanceof android.app.Activity) {
+                            ((android.app.Activity) ctx).recreate();
+                        }
+                    })
+                    .setNegativeButton("Não", null)
+                    .show();
+            });
+        }
         if (btnOk != null) {
             btnOk.setOnClickListener(v -> {
                 ThemePrefs.setTema(ctx, estado[0], estado[1], estado[2], com.santosdumont.utils.ThemePrefs.isLightTheme(ctx));

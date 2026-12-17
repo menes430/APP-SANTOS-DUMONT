@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Coloque estes itens no tema do app para ativar o elemento compartilhado (card → tela) -->
+    <!--
+    <item name="android:windowActivityTransitions">true</item>
+    <item name="android:windowSharedElementEnterTransition">@transition/sd_card_para_tela</item>
+    <item name="android:windowSharedElementReturnTransition">@transition/sd_card_para_tela</item>
+    -->
+    <string name="sd_transicao_card">sd_card_detalhe</string>
+</resources>

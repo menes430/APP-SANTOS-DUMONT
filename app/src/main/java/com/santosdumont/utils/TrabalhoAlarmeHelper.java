@@ -68,6 +68,18 @@ public class TrabalhoAlarmeHelper {
         intent.putExtra(EXTRA_ID, t.id);
         intent.putExtra(EXTRA_NOME, t.nome);
 
+        // Calcula os dias faltantes e monta a mensagem
+        long alvo = parseDataHora(t.data, t.hora);
+        int dias = (int) Math.max(0, Math.round((alvo - System.currentTimeMillis()) / (double) (24L * 60 * 60 * 1000)));
+        String titulo = "Trabalho: " + t.nome;
+        String mensagem;
+        if (dias == 0) mensagem = "É hoje!";
+        else if (dias == 1) mensagem = "Falta 1 dia.";
+        else mensagem = "Faltam " + dias + " dias.";
+        intent.putExtra("titulo", titulo);
+        intent.putExtra("mensagem", mensagem);
+        intent.putExtra("persistente", false);
+
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pi = PendingIntent.getBroadcast(ctx, requestCode, intent, flags);
 

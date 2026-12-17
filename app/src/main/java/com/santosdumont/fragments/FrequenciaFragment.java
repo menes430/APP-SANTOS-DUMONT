@@ -72,23 +72,47 @@ public class FrequenciaFragment extends Fragment {
         mesAtual = cal.get(Calendar.MONTH);
         diaSelecionado = cal.get(Calendar.DAY_OF_MONTH);
 
-        tvMes.setOnClickListener(v -> mudarMes());
+        tvMes.setOnClickListener(v -> mudarMes(+1));
+
+        configurarAccordionPercentuais(view);
+
+        android.view.View btnAnt = view.findViewById(R.id.btnMesAnterior);
+        android.view.View btnProx = view.findViewById(R.id.btnMesProximo);
+        if (btnAnt != null) {
+            btnAnt.setOnClickListener(new android.view.View.OnClickListener() {
+                @Override public void onClick(android.view.View x) { mudarMes(-1); }
+            });
+        }
+        if (btnProx != null) {
+            btnProx.setOnClickListener(new android.view.View.OnClickListener() {
+                @Override public void onClick(android.view.View x) { mudarMes(+1); }
+            });
+        }
 
         desenharCalendario();
         carregarAulasDoDia(diaSelecionado);
 
         aplicarTemaNaTela(view);
+        atualizarPercentuais();
 
     }
 
-    private void mudarMes() {
-        mesAtual++;
+    private void mudarMes(int delta) {
+        mesAtual += delta;
         if (mesAtual > 11) {
             mesAtual = 0;
             anoAtual++;
+        } else if (mesAtual < 0) {
+            mesAtual = 11;
+            anoAtual--;
         }
+        Calendar c = Calendar.getInstance();
+        c.set(anoAtual, mesAtual, 1);
+        int maxDia = c.getActualMaximum(Calendar.DAY_OF_MONTH);
+        if (diaSelecionado > maxDia) diaSelecionado = maxDia;
         desenharCalendario();
         carregarAulasDoDia(diaSelecionado);
+        atualizarPercentuais();
     }
 
     private void desenharCalendario() {
@@ -213,6 +237,8 @@ public class FrequenciaFragment extends Fragment {
         TextView tvProf = item.findViewById(R.id.tvProfessorAulaFreq);
         MaterialButton btnP = item.findViewById(R.id.btnMarcarPresenca);
         MaterialButton btnF = item.findViewById(R.id.btnMarcarFalta);
+        com.santosdumont.motion.Motion.press(btnP, 0.9f);
+        com.santosdumont.motion.Motion.press(btnF, 0.9f);
 
         tvHorario.setText(a.getHorario());
         tvDisc.setText(a.getDisciplina());
@@ -264,6 +290,7 @@ public class FrequenciaFragment extends Fragment {
         });
 
         llAulasDia.addView(item);
+        atualizarPercentuais();
     }
 
     private GridLayout.LayoutParams params() {
@@ -307,4 +334,177 @@ public class FrequenciaFragment extends Fragment {
                 ? 0xFFF87171
                 : com.santosdumont.utils.ThemePrefs.getColorTheme(requireContext()).getError();
     }
+
+    // ============================================================
+    // M1A: PERCENTUAIS PÉ-DE-MEIA (80%) e ESCOLA 10 (90%)
+    // Calculo POR AULA: % = (aulas presentes / total de aulas) * 100
+    // Aula nao marcada conta como falta.
+    // ============================================================
+    private void atualizarPercentuais() {
+        if (getView() == null) return;
+        View v = getView();
+        View cardPdm = v.findViewById(R.id.cardPeDeMeia);
+        View cardE10 = v.findViewById(R.id.cardEscola10);
+        if (cardPdm == null || cardE10 == null) return;
+
+        int[] r = calcularPercentuaisMes();
+        int total = r[0];
+        int presentes = r[1];
+        float pct = total == 0 ? 0f : (presentes * 100f / total);
+
+        atualizarCard(cardPdm, "Pé-de-Meia", 80, pct, total, presentes, "Pdm");
+        atualizarCard(cardE10, "Escola 10", 90, pct, total, presentes, "E10");
+    }
+
+    private int[] calcularPercentuaisMes() {
+        String turma = prefs.getString("turma_usuario", "1A MAT");
+        Calendar c = Calendar.getInstance();
+        c.set(anoAtual, mesAtual, 1);
+        int diasNoMes = c.getActualMaximum(Calendar.DAY_OF_MONTH);
+        int total = 0;
+        int presentes = 0;
+
+        for (int dia = 1; dia <= diasNoMes; dia++) {
+            Calendar dc = Calendar.getInstance();
+            dc.set(anoAtual, mesAtual, dia);
+            int dow = dc.get(Calendar.DAY_OF_WEEK);
+            if (dow == Calendar.SATURDAY || dow == Calendar.SUNDAY) continue;
+
+            String nomeDia;
+            switch (dow) {
+                case Calendar.MONDAY: nomeDia = "Segunda"; break;
+                case Calendar.TUESDAY: nomeDia = "Terça"; break;
+                case Calendar.WEDNESDAY: nomeDia = "Quarta"; break;
+                case Calendar.THURSDAY: nomeDia = "Quinta"; break;
+                case Calendar.FRIDAY: nomeDia = "Sexta"; break;
+                default: continue;
+            }
+
+            List<Aula> aulas = DataHelper.getHorarios(requireContext(), turma, nomeDia);
+            if (aulas == null) continue;
+            for (Aula a : aulas) {
+                if (a.isSemAula()) continue;
+                String d = a.getDisciplina();
+                if (d == null) continue;
+                if (d.equalsIgnoreCase("INTERVALO")) continue;
+                if (d.equalsIgnoreCase("SAÍDA") || d.equalsIgnoreCase("SAIDA")) continue;
+                total++;
+                String chave = "freq_" + anoAtual + "-" + mesAtual + "-" + dia + "_" + a.getHorario();
+                String status = prefs.getString(chave, null);
+                if ("presente".equals(status)) presentes++;
+            }
+        }
+        return new int[]{total, presentes};
+    }
+
+    private void atualizarCard(View card, String nome, int limiar, float pct, int total, int presentes, String sufixo) {
+        int idPct, idNome, idFrase, idFaltas;
+        if ("E10".equals(sufixo)) {
+            idPct = R.id.tvPercentualE10; idNome = R.id.tvNomeProgramaE10;
+            idFrase = R.id.tvFraseE10; idFaltas = R.id.tvFaltasRestantesE10;
+        } else {
+            idPct = R.id.tvPercentualPdm; idNome = R.id.tvNomeProgramaPdm;
+            idFrase = R.id.tvFrasePdm; idFaltas = R.id.tvFaltasRestantesPdm;
+        }
+        TextView tvPct = card.findViewById(idPct);
+        TextView tvNome = card.findViewById(idNome);
+        TextView tvFrase = card.findViewById(idFrase);
+        TextView tvFaltas = card.findViewById(idFaltas);
+        if (tvPct == null || tvNome == null || tvFrase == null || tvFaltas == null) return;
+
+        tvNome.setText(nome);
+        tvPct.setText(String.format("%.0f%%", pct));
+
+        String frase;
+        if (total == 0) {
+            frase = getString(R.string.freq_sem_dados);
+        } else if (pct < limiar - 10) {
+            frase = nome.startsWith("P") ? getString(R.string.freq_pdm_muito_baixa) : getString(R.string.freq_e10_muito_baixa);
+        } else if (pct < limiar) {
+            frase = getString(R.string.freq_sem_dados).equals("") ? "" : (pct <= limiar + 0.5f ? (nome.startsWith("P") ? getString(R.string.freq_pdm_limite) : getString(R.string.freq_e10_limite)) : "");
+            if (frase.isEmpty()) frase = nome.startsWith("P") ? getString(R.string.freq_pdm_muito_baixa) : getString(R.string.freq_e10_muito_baixa);
+        } else if (pct >= 100f) {
+            frase = nome.startsWith("P") ? getString(R.string.freq_pdm_excelente) : getString(R.string.freq_e10_excelente);
+        } else if (pct >= 90f) {
+            frase = nome.startsWith("P") ? getString(R.string.freq_pdm_boa) : getString(R.string.freq_e10_boa);
+        } else {
+            frase = nome.startsWith("P") ? getString(R.string.freq_pdm_ok) : getString(R.string.freq_e10_ok);
+        }
+        // Coloca o nome do programa no inicio da frase de risco
+        if (frase != null && (frase.startsWith("Risco") || frase.startsWith("No limite"))) {
+            tvFrase.setText(frase + " (" + nome + ")");
+        } else {
+            tvFrase.setText(frase);
+        }
+
+        int minimo = Math.round(total * limiar / 100f);
+        int faltasRestantes = Math.max(0, minimo - presentes);
+        tvFaltas.setText(getString(R.string.freq_faltas_restantes, faltasRestantes)
+                + "  ·  " + getString(R.string.freq_minimo, limiar));
+
+        // Cor pelo tema (ou padrao)
+        int corOk, corErro, corLimite;
+        if (com.santosdumont.utils.ThemePrefs.isPadrao(requireContext())) {
+            corOk = 0xFF4ADE80;
+            corErro = 0xFFF87171;
+            corLimite = 0xFFFBBF24;
+        } else {
+            com.santosdumont.utils.ColorTheme t = com.santosdumont.utils.ThemePrefs.getColorTheme(requireContext());
+            corOk = t.getSuccess();
+            corErro = t.getError();
+            corLimite = t.getPrimary();
+        }
+        int cor;
+        if (total == 0) cor = 0xFFB0B0B0;
+        else if (pct >= limiar) cor = corOk;
+        else if (pct >= limiar - 5) cor = corLimite;
+        else cor = corErro;
+        tvPct.setTextColor(cor);
+        tvFrase.setTextColor(cor);
+    }
+
+    // ============================================================
+    // ACCORDION: Pe-de-Meia e Escola 10 (abre/fecha)
+    // ============================================================
+    private static final String PREF_ACCORDION_ABERTO = "freq_accordion_aberto";
+
+    private void configurarAccordionPercentuais(View view) {
+        View header = view.findViewById(R.id.headerPercentuais);
+        final View container = view.findViewById(R.id.containerPercentuais);
+        final TextView chevron = view.findViewById(R.id.chevronPercentuais);
+        if (header == null || container == null || chevron == null) return;
+
+        boolean aberto = prefs.getBoolean(PREF_ACCORDION_ABERTO, false);
+        setAccordionAberto(container, chevron, aberto);
+
+        header.setOnClickListener(v -> {
+            boolean novo = container.getVisibility() != View.VISIBLE;
+            setAccordionAberto(container, chevron, novo);
+            prefs.edit().putBoolean(PREF_ACCORDION_ABERTO, novo).apply();
+        });
+    }
+
+    private void setAccordionAberto(final View container, final TextView chevron, boolean aberto) {
+        // Gira o chevron (180 = aberto)
+        chevron.animate().rotation(aberto ? 180f : 0f).setDuration(200).start();
+
+        if (aberto) {
+            container.setVisibility(View.VISIBLE);
+            container.setAlpha(0f);
+            container.setTranslationY(-20f * getResources().getDisplayMetrics().density);
+            container.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(220)
+                    .start();
+        } else {
+            container.animate()
+                    .alpha(0f)
+                    .translationY(-20f * getResources().getDisplayMetrics().density)
+                    .setDuration(180)
+                    .withEndAction(() -> container.setVisibility(View.GONE))
+                    .start();
+        }
+    }
+
 }

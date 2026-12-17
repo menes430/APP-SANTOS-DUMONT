@@ -30,7 +30,7 @@ public class InstagramFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        Button btnInsta = view.findViewById(R.id.btn_insta_escola);
+        View btnInsta = view.findViewById(R.id.btn_insta_escola);
         btnInsta.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,

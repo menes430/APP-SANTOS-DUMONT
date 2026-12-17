@@ -28,6 +28,7 @@ public class ColorSquareView extends ColorWheelView {
 
     private final Paint paintQuadrado = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rectQuad = new RectF();
+    private final android.graphics.Path pathQuad = new android.graphics.Path();
 
     private Bitmap cacheBitmap;
     private int cacheBrilho = -1;
@@ -47,19 +48,27 @@ public class ColorSquareView extends ColorWheelView {
         float pad = 12f;
         rectQuad.set(pad, pad, w - pad, h - pad);
 
-        int brInt = Math.round(brilhoAtual);
-        if (cacheBitmap == null || cacheBrilho != brInt || cacheW != w || cacheH != h) {
+        
+        if (cacheBitmap == null || cacheW != w || cacheH != h) {
             regerarCache(w, h);
         }
 
         // Desenha o bitmap com cantos arredondados
-        android.graphics.Path path = new android.graphics.Path();
+        android.graphics.Path path = pathQuad;
+        path.reset();
         float raio = 16f;
         path.addRoundRect(rectQuad, raio, raio, android.graphics.Path.Direction.CW);
         canvas.save();
         canvas.clipPath(path);
         canvas.drawBitmap(cacheBitmap, null, rectQuad, paintQuadrado);
         canvas.restore();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (cacheBitmap != null && !cacheBitmap.isRecycled()) cacheBitmap.recycle();
+        cacheBitmap = null;
     }
 
     private void regerarCache(int w, int h) {
@@ -82,7 +91,7 @@ public class ColorSquareView extends ColorWheelView {
             float hue = (i / (float) passosHue) * 360f;
             for (int j = 0; j < passosSat; j++) {
                 float sat = (1f - j / (float) passosSat) * 100f;
-                int cor = ColorTheme.hslToRgb(hue, sat, brilhoAtual);
+                int cor = Color.HSVToColor(new float[]{hue, sat / 100f, 1f}); // HSV, igual ao preview
                 p.setColor(cor);
                 c.drawRect(
                         i * largHue,
@@ -96,7 +105,7 @@ public class ColorSquareView extends ColorWheelView {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        switch (event.getAction()) {
+        switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_MOVE: {
                 int w = getWidth();
@@ -131,7 +140,7 @@ public class ColorSquareView extends ColorWheelView {
     public void setSat(float sat) { this.satAtual = Math.max(0, Math.min(100, sat)); invalidate(); }
     public void setBrilho(float b) {
         int novo = Math.round(Math.max(0, Math.min(100, b)));
-        if (novo != cacheBrilho) {
+        if (novo != Math.round(this.brilhoAtual)) {
             this.brilhoAtual = novo;
             invalidate();
         }

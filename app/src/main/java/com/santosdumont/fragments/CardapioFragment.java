@@ -55,6 +55,8 @@ public class CardapioFragment extends Fragment {
 
         tabSemanas = view.findViewById(R.id.tab_semanas);
         vpCardapio = view.findViewById(R.id.vp_cardapio);
+        final int SEMANAS_LEN = 4;
+        final int MEIO = (Integer.MAX_VALUE / 2) - ((Integer.MAX_VALUE / 2) % SEMANAS_LEN);
         ImageButton btnMenu = view.findViewById(R.id.btnMenuSemana);
 
         com.santosdumont.utils.ColorTheme t = com.santosdumont.utils.ThemePrefs.getColorTheme(requireContext());
@@ -62,13 +64,52 @@ public class CardapioFragment extends Fragment {
                 ? new CardapioPagerAdapter(vpCardapio)
                 : new CardapioPagerAdapter(vpCardapio, t);
         vpCardapio.setAdapter(pagerAdapter);
+        // Animacao de arrastar (igual ao Horarios)
+        if (com.santosdumont.utils.ThemePrefs.useCarousel(requireContext())) {
+            vpCardapio.setPageTransformer(new com.santosdumont.utils.CarouselPageTransformer());
+            vpCardapio.setOffscreenPageLimit(1);
+        } else {
+            vpCardapio.setPageTransformer((page, position) -> {
+                if (position < -1) {
+                    page.setAlpha(0f);
+                } else if (position <= 1) {
+                    page.setAlpha(1f - Math.abs(position));
+                    page.setTranslationX(page.getWidth() * -position);
+                } else {
+                    page.setAlpha(0f);
+                }
+            });
+        }
+        final boolean[] sincronizando = {false};
+        tabSemanas.removeAllTabs();
+        for (int i = 0; i < SEMANAS_LEN; i++) {
+            tabSemanas.addTab(tabSemanas.newTab().setText((i + 1) + "°"));
+        }
+        tabSemanas.addOnTabSelectedListener(new com.google.android.material.tabs.TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(com.google.android.material.tabs.TabLayout.Tab tab) {
+                if (sincronizando[0]) return;
+                vpCardapio.setCurrentItem(MEIO + tab.getPosition(), true);
+            }
+            @Override public void onTabUnselected(com.google.android.material.tabs.TabLayout.Tab tab) {}
+            @Override public void onTabReselected(com.google.android.material.tabs.TabLayout.Tab tab) {}
+        });
 
-        new TabLayoutMediator(tabSemanas, vpCardapio, (tab, position) -> {
-            tab.setText((position + 1) + "°");
-        }).attach();
+        vpCardapio.registerOnPageChangeCallback(new androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                int real = position % SEMANAS_LEN;
+                if (real < 0) real += SEMANAS_LEN;
+                com.google.android.material.tabs.TabLayout.Tab tab = tabSemanas.getTabAt(real);
+                if (tab != null && !tab.isSelected()) {
+                    sincronizando[0] = true;
+                    tab.select();
+                    sincronizando[0] = false;
+                }
+            }
+        });
 
-        // Rola pra semana atual
-        sincronizarSemana();
+        // Rola pra semana atual (sem animacao na abertura)
+        sincronizarSemana(false);
 
         // Botao 3 pontinhos
         if (btnMenu != null) {
@@ -82,7 +123,8 @@ public class CardapioFragment extends Fragment {
                 popup.setOnMenuItemClickListener(item -> {
                     int semana = item.getItemId();
                     DataHelper.setSemanaReferencia(requireContext(), semana);
-                    vpCardapio.setCurrentItem(semana - 1, true);
+                    int meio = (Integer.MAX_VALUE / 2) - ((Integer.MAX_VALUE / 2) % 4);
+                    vpCardapio.setCurrentItem(meio + ((semana - 1) % 4), true);
                     Toast.makeText(requireContext(),
                             "Semana " + semana + " definida como atual",
                             Toast.LENGTH_SHORT).show();
@@ -99,14 +141,18 @@ public class CardapioFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        sincronizarSemana();
+        sincronizarSemana(true);
     }
 
-    private void sincronizarSemana() {
+    private void sincronizarSemana(boolean animar) {
         if (vpCardapio == null) return;
         int semanaAtual = DataHelper.getSemanaAtual(requireContext());
-        if (vpCardapio.getCurrentItem() != semanaAtual - 1) {
-            vpCardapio.setCurrentItem(semanaAtual - 1, true);
+        int real = (semanaAtual - 1) % 4;
+        if (real < 0) real += 4;
+        int MEIO = (Integer.MAX_VALUE / 2) - ((Integer.MAX_VALUE / 2) % 4);
+        int alvo = MEIO + real;
+        if (vpCardapio.getCurrentItem() != alvo) {
+            vpCardapio.setCurrentItem(alvo, animar);
         }
     }
 
@@ -128,8 +174,5 @@ public class CardapioFragment extends Fragment {
             tabSemanas.setTabTextColors(t.getTextSecondary(), t.getTextPrimary());
         }
 
-        if (vpCardapio != null && vpCardapio.getAdapter() != null) {
-            vpCardapio.getAdapter().notifyDataSetChanged();
-        }
     }
 }

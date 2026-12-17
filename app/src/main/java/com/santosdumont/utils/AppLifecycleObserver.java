@@ -14,9 +14,9 @@ import androidx.annotation.Nullable;
 
 public class AppLifecycleObserver implements Application.ActivityLifecycleCallbacks {
 
-    // Tempo base: 5 minutos. Cada saida diminui 1 min ate o minimo de 1 min.
-    private static final long TEMPO_BASE_MS = 5 * 60 * 1000L;
-    private static final long TEMPO_MIN_MS  = 1 * 60 * 1000L;
+    // Tolerancia fixa: 3 minutos fora do app (sem reducao por saida).
+    private static final long TEMPO_BASE_MS = 3 * 60 * 1000L;
+    private static final long TEMPO_MIN_MS  = 3 * 60 * 1000L;
     private static final long AULA_VAGA_MS  = 60 * 60 * 1000L;  // 1 hora
 
     private long timestampSaiu = 0;
@@ -30,10 +30,8 @@ public class AppLifecycleObserver implements Application.ActivityLifecycleCallba
     }
 
     private long getTempoLimite() {
-        int saidas = prefs.getInt("saidas_consecutivas", 0);
-        long limite = TEMPO_BASE_MS - (saidas * 60 * 1000L);
-        if (limite < TEMPO_MIN_MS) limite = TEMPO_MIN_MS;
-        return limite;
+        // Tolerancia fixa de 3 min
+        return TEMPO_BASE_MS;
     }
 
     public boolean aulaVagaAtiva() {
@@ -65,6 +63,8 @@ public class AppLifecycleObserver implements Application.ActivityLifecycleCallba
             if (activitiesAtivas == 1) {
                 String hoje = com.santosdumont.utils.DataCollector.dataHoje();
                 prefs.edit().putBoolean("usou_hoje_" + hoje, true).apply();
+                // Voltou ao app: cancela o alerta de 3 min e remove a notificacao
+                AtencaoReceiver.cancelar(activity.getApplicationContext());
                 com.santosdumont.utils.DataCollector.registrar(
                         activity.getApplicationContext(), "APP_ABRIU", "");
             }
@@ -75,6 +75,8 @@ public class AppLifecycleObserver implements Application.ActivityLifecycleCallba
             if (aulaVagaAtiva()) { timestampSaiu = 0; return; }
             // So conta se estiver DENTRO do horario de aula
             if (!dentroDoHorarioDeAula()) { timestampSaiu = 0; return; }
+            // Fim de semana ou aluno respondeu "Nao fui" hoje: nao aplica o bloqueio
+            if (!PresencaHelper.hojeTemAula() || PresencaHelper.faltouHoje(activity)) { timestampSaiu = 0; return; }
 
             if (timestampSaiu > 0) {
                 long tempoFora = System.currentTimeMillis() - timestampSaiu;
@@ -99,6 +101,10 @@ public class AppLifecycleObserver implements Application.ActivityLifecycleCallba
     public void onActivityStopped(@NonNull Activity activity) {
         activitiesAtivas--;
         if (activitiesAtivas == 0) {
+            // Alerta de 3 min com o app fechado (a propria classe confere horario, dia, falta e aula vaga)
+            if (!(activity instanceof com.santosdumont.activities.BloqueioActivity)) {
+                AtencaoReceiver.agendar(activity.getApplicationContext());
+            }
             // So conta o tempo fora se estiver DENTRO do horario de aula
             if (dentroDoHorarioDeAula()) {
                 timestampSaiu = System.currentTimeMillis();

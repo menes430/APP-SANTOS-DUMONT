@@ -79,7 +79,12 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
             } else {
                 corMateria = DataHelper.getCorMateria(a.getDisciplina(), a.getProfessor());
             }
-            int corFundo = (corMateria & 0x00FFFFFF) | 0xFF000000;
+            int corFundo;
+            if (a.corBarra != 0) {
+                corFundo = a.corBarra;
+            } else {
+                corFundo = (corMateria & 0x00FFFFFF) | 0xFF000000;
+            }
             int corTextoAuto = corTextoContraste(corFundo);
             int corTextoSecAuto = (corTextoAuto == 0xFFFFFFFF) ? 0xCCFFFFFF : 0xCC000000;
 
@@ -99,7 +104,8 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
         }
 
         h.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onClick(a, position);
+            int pos = h.getAdapterPosition();
+            if (listener != null && pos != RecyclerView.NO_POSITION) listener.onClick(aulas.get(pos), pos);
         });
     }
 

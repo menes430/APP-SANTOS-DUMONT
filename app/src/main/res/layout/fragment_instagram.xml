@@ -32,13 +32,29 @@
             android:textColor="@color/primary"
             android:layout_marginBottom="16dp" />
 
-        <Button
+        <LinearLayout
             android:id="@+id/btn_insta_escola"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:background="@drawable/bg_button"
-            android:text="@string/instagram"
-            android:textColor="@color/white"
-            android:textStyle="bold" />
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="10dp"
+                android:src="@drawable/ic_instagram"
+                android:contentDescription="@string/instagram" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/instagram"
+                android:textColor="@color/white"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

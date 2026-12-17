@@ -20,6 +20,7 @@ public class ThemePrefs {
     private static final String KEY_FONT = "theme_font";
     private static final String KEY_USE_COLOR_SQUARE = "theme_use_color_square";
     private static final String KEY_USE_CAROUSEL = "theme_use_carousel";
+    private static final String KEY_BARRA_TEMA = "theme_barra_tema";
     private static final String KEY_CARDAPIO_AVISO_VISTO = "cardapio_aviso_visto";
     private static final String KEY_FREQUENCIA_AVISO_VISTO = "frequencia_aviso_visto";
     private static final String FONT_DEFAULT = "roboto";
@@ -64,7 +65,7 @@ public class ThemePrefs {
     }
 
     public static boolean isCorMorta(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_COR_MORTA, false);
+        return prefs(ctx).getBoolean(KEY_COR_MORTA, true);
     }
 
     public static void setCorMorta(Context ctx, boolean corMorta) {
@@ -151,6 +152,31 @@ public class ThemePrefs {
     }
     public static void setFrequenciaAvisoVisto(Context ctx, boolean visto) {
         prefs(ctx).edit().putBoolean(KEY_FREQUENCIA_AVISO_VISTO, visto).apply();
+    }
+
+
+    // Reseta o tema para o padrao (remove todas as chaves de tema)
+    public static void resetar(android.content.Context ctx) {
+        prefs(ctx).edit()
+                .remove(KEY_HUE)
+                .remove(KEY_SAT)
+                .remove(KEY_LIGHT)
+                .remove(KEY_DARK)
+                .remove(KEY_PADRAO)
+                .remove(KEY_FUNDO_LITERAL)
+                .remove(KEY_COR_MORTA)
+                .remove(KEY_FONT)
+                .remove(KEY_USE_COLOR_SQUARE)
+                .remove(KEY_USE_CAROUSEL)
+                .apply();
+    }
+
+
+    public static boolean isBarraTema(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_BARRA_TEMA, false);
+    }
+    public static void setBarraTema(Context ctx, boolean usar) {
+        prefs(ctx).edit().putBoolean(KEY_BARRA_TEMA, usar).apply();
     }
 
 }

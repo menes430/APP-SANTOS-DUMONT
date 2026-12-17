@@ -35,7 +35,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:fillViewport="true">
+                android:fillViewport="true"
+                android:verticalScrollbarPosition="right"
+                android:scrollbarStyle="outsideOverlay">
 
                 <FrameLayout
                     android:id="@+id/frameConteudo"

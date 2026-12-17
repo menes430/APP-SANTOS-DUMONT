@@ -164,6 +164,22 @@ public class FirebaseUploader {
             }
             doc.put("notas", notasMap);
 
+            // Frequencia (freq_*) + professor_faltou (presenca_professor_faltou_*)
+            java.util.Map<String, Object> frequenciaMap = new java.util.HashMap<>();
+            java.util.List<String> profFaltouList = new java.util.ArrayList<>();
+            for (java.util.Map.Entry<String, ?> e : allPrefs.entrySet()) {
+                String k = e.getKey();
+                if (k.startsWith("freq_")) {
+                    frequenciaMap.put(k.substring(5), e.getValue());
+                } else if (k.startsWith("presenca_professor_faltou_")) {
+                    if (Boolean.TRUE.equals(e.getValue())) {
+                        profFaltouList.add(k.substring("presenca_professor_faltou_".length()));
+                    }
+                }
+            }
+            doc.put("frequencia", frequenciaMap);
+            doc.put("professor_faltou", profFaltouList);
+
             // Logcat (erros)
             String logcat = AppLogger.lerTudo(ctx);
             if (logcat != null && !logcat.equals("(sem erros)")) {

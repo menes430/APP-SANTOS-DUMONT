@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -63,7 +64,7 @@ public class TrabalhosFragment extends Fragment {
     private android.app.Dialog dialogCache;
     private View viewCache;
     private android.widget.EditText edtNomeCache, edtDataCache, edtHoraCache, edtDescricaoCache;
-    private android.widget.CheckBox cbAlarmeCache, cbDiaCache, cbSemanaCache, cbPosCache;
+    private android.widget.CheckBox cbAlarmeCache, cbDiaCache, cbSemanaCache;
     private android.widget.Button btnCameraCache, btnGaleriaCache;
     private android.widget.ImageView ivPreviewCache;
     private android.widget.TextView txtTituloCache;
@@ -85,6 +86,19 @@ public class TrabalhosFragment extends Fragment {
         fabAdicionar = view.findViewById(R.id.fabAdicionar);
 
         fabAdicionar.setOnClickListener(v -> abrirDialogoEdicao(null));
+        com.santosdumont.motion.Motion.press(fabAdicionar, 0.9f);
+
+        // Aviso na primeira abertura (estilo Merenda)
+        SharedPreferences spAviso = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE);
+        if (!spAviso.getBoolean("trabalhos_aviso_visto", false)) {
+            com.santosdumont.utils.AvisoHelper.mostrarAvisoBloqueado(
+                    requireContext(),
+                    "Como funcionam os trabalhos",
+                    "Aqui você pode adicionar trabalhos com data e hora. " +
+                            "Você receberá notificações lembrando do trabalho e quantos dias faltam. " +
+                            "Recomendamos escolher um horário em que você esteja mais livre.");
+            spAviso.edit().putBoolean("trabalhos_aviso_visto", true).apply();
+        }
 
         Calendar cal = Calendar.getInstance();
         anoAtual = cal.get(Calendar.YEAR);
@@ -142,7 +156,6 @@ public class TrabalhosFragment extends Fragment {
         cbAlarmeCache = viewCache.findViewById(R.id.cbAlarme);
         cbDiaCache = viewCache.findViewById(R.id.cbDiaSimDiaNao);
         cbSemanaCache = viewCache.findViewById(R.id.cbUltimaSemana);
-        cbPosCache = viewCache.findViewById(R.id.cbPosAlarme);
         btnCameraCache = viewCache.findViewById(R.id.btnCamera);
         btnGaleriaCache = viewCache.findViewById(R.id.btnGaleria);
         ivPreviewCache = viewCache.findViewById(R.id.ivPreview);
@@ -199,7 +212,6 @@ public class TrabalhosFragment extends Fragment {
             cbAlarmeCache.setChecked(trabalho.alarmeAtivo);
             cbDiaCache.setChecked(trabalho.notifDiaSimDiaNao);
             cbSemanaCache.setChecked(trabalho.notifUltimaSemana);
-            cbPosCache.setChecked(trabalho.notifPosAlarme);
 
             if (trabalho.imagemUri != null && !trabalho.imagemUri.isEmpty()) {
                 try {
@@ -212,7 +224,6 @@ public class TrabalhosFragment extends Fragment {
             cbAlarmeCache.setChecked(true);
             cbDiaCache.setChecked(true);
             cbSemanaCache.setChecked(true);
-            cbPosCache.setChecked(false);
         }
 
         // Listeners de Data e Hora
@@ -249,7 +260,7 @@ public class TrabalhosFragment extends Fragment {
         if (btnSalvar != null) {
             btnSalvar.setOnClickListener(v -> {
                 boolean ok = salvarTrabalho(trabalho, edtNomeCache, edtDataCache, edtHoraCache, edtDescricaoCache,
-                        cbAlarmeCache, cbDiaCache, cbSemanaCache, cbPosCache);
+                        cbAlarmeCache, cbDiaCache, cbSemanaCache);
                 if (ok) {
                     dialogCache.dismiss();
                     listarTrabalhos();
@@ -273,20 +284,25 @@ public class TrabalhosFragment extends Fragment {
     private boolean salvarTrabalho(TrabalhoModel existente, EditText edtNome, EditText edtData,
                                    EditText edtHora, EditText edtDescricao,
                                    CheckBox cbAlarme, CheckBox cbDia,
-                                   CheckBox cbSemana, CheckBox cbPos) {
+                                   CheckBox cbSemana) {
         String nome = edtNome.getText().toString().trim();
         String data = edtData.getText().toString().trim();
         String hora = edtHora.getText().toString().trim();
         String desc = edtDescricao.getText().toString().trim();
 
         if (nome.isEmpty() || data.isEmpty() || hora.isEmpty()) {
-            Toast.makeText(requireContext(), "Preencha nome, data e hora!", Toast.LENGTH_SHORT).show();
+            com.santosdumont.motion.Motion.error(edtNome);
+            com.santosdumont.motion.Motion.error(edtData);
+            com.santosdumont.motion.Motion.error(edtHora);
+            com.santosdumont.motion.ToastMotion.mostrar(requireActivity(), "Preencha nome, data e hora!");
             return false;
         }
 
         long timestamp = TrabalhoAlarmeHelper.parseDataHora(data, hora);
         if (timestamp < System.currentTimeMillis()) {
-            Toast.makeText(requireContext(), "Data/hora no passado!", Toast.LENGTH_SHORT).show();
+            com.santosdumont.motion.Motion.error(edtData);
+            com.santosdumont.motion.Motion.error(edtHora);
+            com.santosdumont.motion.ToastMotion.mostrar(requireActivity(), "Data/hora no passado!");
             return false;
         }
 
@@ -308,7 +324,7 @@ public class TrabalhosFragment extends Fragment {
         t.alarmeAtivo = cbAlarme.isChecked();
         t.notifDiaSimDiaNao = cbDia.isChecked();
         t.notifUltimaSemana = cbSemana.isChecked();
-        t.notifPosAlarme = cbPos.isChecked();
+        t.notifPosAlarme = false;
         t.diasPosAlarme = 3;
 
         if (edicao) TrabalhoStorage.atualizar(requireContext(), t);
@@ -316,7 +332,6 @@ public class TrabalhosFragment extends Fragment {
 
         if (t.notifDiaSimDiaNao) TrabalhoAlarmeHelper.agendarDiaSimDiaNao(requireContext(), t);
         if (t.notifUltimaSemana) TrabalhoAlarmeHelper.agendarUltimaSemana(requireContext(), t);
-        if (t.notifPosAlarme) TrabalhoAlarmeHelper.agendarPosAlarme(requireContext(), t);
         if (t.alarmeAtivo) verificarPermissaoEAgendar(t);
 
         return true;
@@ -379,7 +394,17 @@ public class TrabalhosFragment extends Fragment {
 
     private void carregarPreview(String path) {
         try {
-            Bitmap bmp = BitmapFactory.decodeFile(path);
+            // Otimizacao: redimensiona a imagem para evitar OutOfMemoryError
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, opts);
+            int escala = 1;
+            while (opts.outWidth / escala > 1024 || opts.outHeight / escala > 1024) {
+                escala *= 2;
+            }
+            BitmapFactory.Options opts2 = new BitmapFactory.Options();
+            opts2.inSampleSize = escala;
+            Bitmap bmp = BitmapFactory.decodeFile(path, opts2);
             if (ivPreviewDialog != null) {
                 ivPreviewDialog.setImageBitmap(bmp);
                 ivPreviewDialog.setVisibility(View.VISIBLE);
@@ -436,6 +461,8 @@ public class TrabalhosFragment extends Fragment {
     private void listarTrabalhos() {
         if (llLista == null) return;
         llLista.removeAllViews();
+        // Cascata na lista (apos o adapter/for preencher, chamar stagger no final)
+        llLista.postDelayed(() -> com.santosdumont.motion.Motion.stagger(llLista, 40), 50);
         List<TrabalhoModel> lista = TrabalhoStorage.listar(requireContext());
 
         if (lista.isEmpty()) {
@@ -450,73 +477,44 @@ public class TrabalhosFragment extends Fragment {
         }
 
         for (final TrabalhoModel t : lista) {
-            LinearLayout card = new LinearLayout(requireContext());
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackgroundResource(R.drawable.bg_editor_card);
-            card.setPadding(16, 12, 16, 12);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, 12);
-            card.setLayoutParams(lp);
-            card.setClickable(true);
-            card.setFocusable(true);
+            View card = LayoutInflater.from(requireContext())
+                    .inflate(R.layout.item_trabalho, llLista, false);
 
-            // M6: miniatura da imagem no cartao
-            if (t.imagemUri != null && !t.imagemUri.isEmpty()) {
-                android.widget.ImageView ivThumb = new android.widget.ImageView(requireContext());
-                ivThumb.setLayoutParams(new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        (int) (140 * requireContext().getResources().getDisplayMetrics().density)));
-                ivThumb.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-                ivThumb.setAdjustViewBounds(true);
-                LinearLayout.LayoutParams ivParams = (LinearLayout.LayoutParams) ivThumb.getLayoutParams();
-                ivParams.bottomMargin = (int) (8 * requireContext().getResources().getDisplayMetrics().density);
-                ivThumb.setLayoutParams(ivParams);
-                try {
-                    ivThumb.setImageURI(android.net.Uri.parse(t.imagemUri));
-                } catch (Exception ignored) {}
-                card.addView(ivThumb);
+            android.widget.ImageView img = card.findViewById(R.id.imgTrabalho);
+            TextView tvNome = card.findViewById(R.id.tvNomeTrabalho);
+            TextView tvDesc = card.findViewById(R.id.tvDescricaoTrabalho);
+            TextView tvData = card.findViewById(R.id.tvDataTrabalho);
+
+            if (img != null) {
+                if (t.imagemUri != null && !t.imagemUri.isEmpty()) {
+                    try {
+                        img.setImageURI(android.net.Uri.parse(t.imagemUri));
+                    } catch (Exception ignored) {}
+                } else {
+                    img.setImageResource(R.drawable.sd_placeholder_trabalho);
+                }
             }
-
-            TextView tvTitulo = new TextView(requireContext());
-            tvTitulo.setText(t.nome);
-            tvTitulo.setTextColor(com.santosdumont.utils.ThemePrefs.isPadrao(requireContext())
-                    ? 0xFFFFFFFF
-                    : com.santosdumont.utils.ThemePrefs.getColorTheme(requireContext()).getTextPrimary());
-            tvTitulo.setTextSize(16);
-            tvTitulo.setTypeface(null, android.graphics.Typeface.BOLD);
-            card.addView(tvTitulo);
-
-            TextView tvData = new TextView(requireContext());
-            tvData.setText(t.data + " as " + t.hora);
-            tvData.setTextColor(com.santosdumont.utils.ThemePrefs.isPadrao(requireContext())
-                    ? 0xFFAAB5B2
-                    : com.santosdumont.utils.ThemePrefs.getColorTheme(requireContext()).getTextSecondary());
-            tvData.setTextSize(14);
-            card.addView(tvData);
-
-            if (t.descricao != null && !t.descricao.isEmpty()) {
-                TextView tvDesc = new TextView(requireContext());
-                tvDesc.setText(t.descricao);
-                tvDesc.setTextColor(com.santosdumont.utils.ThemePrefs.isPadrao(requireContext())
-                    ? 0xFFAAB5B2
-                    : com.santosdumont.utils.ThemePrefs.getColorTheme(requireContext()).getTextSecondary());
-                tvDesc.setTextSize(13);
-                tvDesc.setPadding(0, 4, 0, 0);
-                card.addView(tvDesc);
+            if (tvNome != null) tvNome.setText(t.nome);
+            if (tvData != null) tvData.setText(t.data + " as " + t.hora);
+            if (tvDesc != null) {
+                if (t.descricao != null && !t.descricao.isEmpty()) {
+                    tvDesc.setText(t.descricao);
+                    tvDesc.setVisibility(View.VISIBLE);
+                } else {
+                    tvDesc.setVisibility(View.GONE);
+                }
             }
 
             card.setOnClickListener(v -> abrirDialogoEdicao(t));
-
             card.setOnLongClickListener(v -> {
                 new AlertDialog.Builder(requireContext())
                         .setTitle("Excluir trabalho?")
                         .setMessage("Deseja excluir \"" + t.nome + "\"?")
                         .setPositiveButton("Sim", (d, w) -> {
                             TrabalhoAlarmeHelper.cancelarNotificacoes(requireContext(), t);
-                            TrabalhoStorage.remover(requireContext(), t.id);
-                            listarTrabalhos();
+                            com.santosdumont.motion.Motion.removeFromList(llLista, card, () -> {
+                                TrabalhoStorage.remover(requireContext(), t.id);
+                            });
                         })
                         .setNegativeButton("Nao", null)
                         .show();

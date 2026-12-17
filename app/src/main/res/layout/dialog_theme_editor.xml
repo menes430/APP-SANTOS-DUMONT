@@ -183,6 +183,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp" />
 
+
         <CheckBox
             android:id="@+id/cbCorMorta"
             android:layout_width="wrap_content"
@@ -197,6 +198,14 @@
             android:orientation="horizontal"
             android:layout_marginTop="16dp"
             android:gravity="end">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnResetarTema"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="RESETAR"
+                android:textColor="#F87171" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelarTema"

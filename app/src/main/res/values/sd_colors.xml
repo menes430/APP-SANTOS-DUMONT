@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sd_bg">#121716</color>
+    <color name="sd_card">#1C1C1E</color>
+    <color name="sd_field">#2C2C2E</color>
+    <color name="sd_blue">#0D99FF</color>
+    <color name="sd_white">#FFFFFF</color>
+    <color name="sd_gray">#9A9A9E</color>
+    <color name="sd_green_card">#2D4A2D</color>
+    <color name="sd_red_card">#4A2D2D</color>
+</resources>

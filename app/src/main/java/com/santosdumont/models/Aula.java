@@ -43,4 +43,14 @@ public class Aula {
     public void setSala(String s) { this.sala = s; }
     public void setSemAula(boolean s) { this.semAula = s; }
     public void setTextoLivre(boolean t) { this.textoLivre = t; }
+
+    // D1: cor da barra do professor (0 = padrao)
+    public int corBarra = 0;
+
+    // ID da aula (mesmo professor + mesma materia = mesmo ID)
+    public String aulaId() {
+        String d = getDisciplina() == null ? "" : getDisciplina().trim().toUpperCase();
+        String p = getProfessor() == null ? "" : getProfessor().trim();
+        return (d + "|" + p).hashCode() + "";
+    }
 }

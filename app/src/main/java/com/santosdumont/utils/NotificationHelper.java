@@ -150,11 +150,19 @@ public class NotificationHelper {
         android.app.PendingIntent pNao = android.app.PendingIntent.getBroadcast(
                 context, 9202, iNao,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        android.app.PendingIntent piDialog = android.app.PendingIntent.getActivity(context, 9203,
+                new android.content.Intent(context, com.santosdumont.activities.DialogPresencaActivity.class)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(context, canal)
                 .setSmallIcon(com.santosdumont.R.drawable.ic_plane)
                 .setContentTitle(context.getString(com.santosdumont.R.string.notif_escola_titulo))
                 .setContentText("Toque para confirmar")
-                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(piDialog)
+                .setFullScreenIntent(piDialog, true)
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MAX)
+                .setCategory(androidx.core.app.NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .addAction(0, context.getString(com.santosdumont.R.string.notif_escola_sim), pSim)
                 .addAction(0, context.getString(com.santosdumont.R.string.notif_escola_nao), pNao);
@@ -187,4 +195,35 @@ public class NotificationHelper {
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pendingIntent);
         }
     }
+
+    // Notificacao "Voce tem X aulas nao respondidas hoje"
+    public static void enviarNotificacaoRevisar(Context context, int pendentes, boolean manha) {
+        String canal = CHANNEL_ID;
+        createNotificationChannel(context);
+
+        // Abre o DialogAulasPendentesActivity
+        android.content.Intent intent = new android.content.Intent(context,
+                com.santosdumont.activities.DialogAulasPendentesActivity.class);
+        intent.putExtra("manha", manha);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        android.app.PendingIntent pi = android.app.PendingIntent.getActivity(
+                context, manha ? 9401 : 9402, intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+
+        String titulo = manha ? "Aulas da manhã não respondidas" : "Aulas da tarde não respondidas";
+        String texto = pendentes + (pendentes == 1 ? " aula pendente" : " aulas pendentes") + ". Toque para revisar.";
+
+        androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(context, canal)
+                .setSmallIcon(com.santosdumont.R.drawable.ic_plane)
+                .setContentTitle(titulo)
+                .setContentText(texto)
+                .setStyle(new androidx.core.app.NotificationCompat.BigTextStyle().bigText(texto))
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH);
+
+        android.app.NotificationManager nm = (android.app.NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.notify(manha ? 9401 : 9402, b.build());
+    }
+
 }

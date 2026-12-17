@@ -2,7 +2,7 @@
 <resources>
     <!-- ===== GERAL ===== -->
     <string name="app_name">Santos Dumont</string>
-    <string name="app_version">1.0 BETA VERSION</string>
+    <string name="app_version">2.8.0</string>
     <string name="voltar">Voltar</string>
     <string name="continuar">Continuar</string>
     <string name="salvar">Salvar</string>
@@ -211,4 +211,21 @@
     <string name="consentimento_saiba_mais">Saiba mais</string>
     <string name="consentimento_texto">Para melhorar o app e corrigir problemas, o Santos Dumont coleta alguns dados. Veja abaixo o que e coletado e por que:\n\n- Seu nome e turma — para personalizar o app (mostrar suas aulas, sua merenda) e evitar que duas pessoas usem o mesmo nome.\n- Modelo e fabricante do aparelho, versao do Android e versao do app — para identificar problemas que acontecem so em certos celulares e corrigir mais rapido.\n- Eventos de uso (quais telas voce abriu, quando, por quanto tempo) — para entender quais funcoes sao mais usadas e quais dao erro.\n\nEsses dados sao enviados para o Firebase (Google) e nao incluem senha, localizacao, contatos, fotos ou e-mail. O envio e feito com um hash do dispositivo (nao o ID real).\n\nSe voce discordar, o app continua funcionando normalmente, mas nao enviara dados. Isso pode dificultar a procura de erros e a correcao de problemas, porque nao teremos informacao de como o app se comporta no seu aparelho.</string>
     <string name="consentimento_recusar">Agora nao</string>
+
+    <!-- ===== FREQUENCIA: PERCENTUAIS ===== -->
+    <string name="freq_pdm_muito_baixa">Risco alto — abaixo de 80%</string>
+    <string name="freq_pdm_limite">No limite (80%)</string>
+    <string name="freq_pdm_ok">Acima de 80% — ok</string>
+    <string name="freq_pdm_boa">Boa — acima de 90%</string>
+    <string name="freq_pdm_excelente">Excelente — 100%</string>
+    <string name="freq_e10_muito_baixa">Risco alto — abaixo de 90%</string>
+    <string name="freq_e10_limite">No limite (90%)</string>
+    <string name="freq_e10_ok">Acima de 90% — ok</string>
+    <string name="freq_e10_boa">Boa — quase 100%</string>
+    <string name="freq_e10_excelente">Excelente — 100%</string>
+    <string name="freq_sem_dados">Marque presenças para calcular</string>
+    <string name="freq_minimo">Mínimo: %1$d%%</string>
+    <string name="freq_faltas_restantes">Faltas restantes: %1$d</string>
+    <string name="freq_total_aulas">%1$d aulas no mês</string>
+
 </resources>

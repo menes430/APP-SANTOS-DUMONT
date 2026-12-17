@@ -206,7 +206,7 @@ public class ColorTheme {
     private int variacaoPorProfessor(String p) {
         if (p.isEmpty()) return 0;
         int hash = p.hashCode();
-        return ((hash % 21) - 10);  // -10 a +10
+        return (((hash % 21) + 21) % 21) - 10;  // -10 a +10
     }
 
     // ============================================================
@@ -379,5 +379,12 @@ public class ColorTheme {
         int bi = (int) Math.round((b + m) * 255);
 
         return 0xFF000000 | (ri << 16) | (gi << 8) | bi;
+    }
+
+    public int getBarraCor(android.content.Context ctx) {
+        if (com.santosdumont.utils.ThemePrefs.isBarraTema(ctx)) {
+            return getPrimary();
+        }
+        return getNeutral(); // cor padrao da barra
     }
 }

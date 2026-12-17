@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
@@ -33,8 +35,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.SantosDumont"
-        android:usesCleartextTraffic="true"
-        tools:targetApi="31" 
+        tools:targetApi="34" 
         android:hardwareAccelerated="true"
         android:largeHeap="true">
 
@@ -129,12 +130,26 @@
         <receiver
             android:name=".utils.AulaVagaReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".utils.AtencaoReceiver"
+            android:exported="false" />
     
         <activity
             android:name=".activities.DialogPresencaActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleInstance"
             android:theme="@style/Theme.AppCompat.DayNight.Dialog.Alert" />
+
+        <activity
+            android:name=".activities.DialogAulasPendentesActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.SantosDumont" />
     
         <activity
             android:name=".activities.DevMenuActivity"

@@ -145,7 +145,7 @@ public class PresencaHelper {
         int dia = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
         switch (dia) {
             case Calendar.MONDAY:    return "Segunda";
-            case Calendar.TUESDAY:   return "Terca";
+            case Calendar.TUESDAY:   return "Terça";
             case Calendar.WEDNESDAY: return "Quarta";
             case Calendar.THURSDAY:  return "Quinta";
             case Calendar.FRIDAY:    return "Sexta";

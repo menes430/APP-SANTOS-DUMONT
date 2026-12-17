@@ -274,6 +274,12 @@ public class ShellActivity extends AppCompatActivity {
                 trocarFragment(new HomeFragment(), false);
             }
         });
+        // Verificar atualizacoes
+        menuView.findViewById(R.id.menuVerificarAtualizacoes).setOnClickListener(v -> {
+            com.santosdumont.utils.UpdateChecker.verificarForcado(this);
+            android.widget.Toast.makeText(this, "Verificando atualizações...", android.widget.Toast.LENGTH_SHORT).show();
+        });
+
     }
 
     private void configurarBarra() {
@@ -408,4 +414,6 @@ public class ShellActivity extends AppCompatActivity {
             }
         }
     }
+
+
 }

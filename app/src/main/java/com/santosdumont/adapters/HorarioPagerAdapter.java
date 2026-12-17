@@ -31,6 +31,7 @@ public class HorarioPagerAdapter extends RecyclerView.Adapter<HorarioPagerAdapte
     private final com.santosdumont.utils.ColorTheme theme;
     private final String turma;
     private final OnAulaClickDia listener;
+    private final RecyclerView.RecycledViewPool pool = new RecyclerView.RecycledViewPool();
 
     public HorarioPagerAdapter(ViewPager2 viewPager, String turma, OnAulaClickDia listener) {
         this.viewPager = viewPager;
@@ -52,13 +53,18 @@ public class HorarioPagerAdapter extends RecyclerView.Adapter<HorarioPagerAdapte
     public DiaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.pagina_horario_dia, parent, false);
-        return new DiaViewHolder(v);
+        DiaViewHolder h = new DiaViewHolder(v);
+        h.rv.setLayoutManager(new LinearLayoutManager(parent.getContext()));
+        pool.setMaxRecycledViews(0, 30);
+        h.rv.setRecycledViewPool(pool);
+        h.rv.setHasFixedSize(true);
+        return h;
     }
 
     @Override
     public void onBindViewHolder(@NonNull DiaViewHolder h, int position) {
-        final String dia = DIAS[position];
-        List<Aula> aulas = DataHelper.getHorarios(h.itemView.getContext(), turma, dia);
+        final String dia = DIAS[position % DIAS.length]; // rolagem infinita
+        List<Aula> aulas = com.santosdumont.utils.DataCache.getHorarios(h.itemView.getContext(), turma, dia);
         HorarioAdapter adapter = (theme != null)
                 ? new HorarioAdapter(aulas, theme, (aula, pos) -> {
                     if (listener != null) listener.onClick(aula, pos, dia);
@@ -66,13 +72,13 @@ public class HorarioPagerAdapter extends RecyclerView.Adapter<HorarioPagerAdapte
                 : new HorarioAdapter(aulas, (aula, pos) -> {
                     if (listener != null) listener.onClick(aula, pos, dia);
                 });
-        h.rv.setLayoutManager(new LinearLayoutManager(h.itemView.getContext()));
         h.rv.setAdapter(adapter);
+        
     }
 
     @Override
     public int getItemCount() {
-        return DIAS.length;
+        return Integer.MAX_VALUE; // rolagem infinita (centralizado em MEIO)
     }
 
     public static String diaPorPosicao(int pos) {

@@ -49,6 +49,7 @@ public class NotificationReceiver extends BroadcastReceiver {
         }
         if ("NAO_FOI_ESCOLA".equals(action)) {
             PresencaHelper.salvarResposta(context, true);
+            PresencaHelper.marcarFaltaNasRestantes(context, context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getString("turma_usuario", "1A MAT"));
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             nm.cancel(intent.getIntExtra("notifId", 0));
             return;
@@ -99,6 +100,12 @@ public class NotificationReceiver extends BroadcastReceiver {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+
+        // Trabalhos: some sozinha em 3 segundos
+        boolean isTrabalho = intent.hasExtra("trabalho_id");
+        if (isTrabalho) {
+            builder.setTimeoutAfter(3000);
+        }
 
         if (persistente) {
             // Adiciona ação "Entendi" na notificação

@@ -68,6 +68,7 @@ public class BoasVindasActivity extends AppCompatActivity {
         spTurma = findViewById(R.id.sp_turma);
         edtNome = findViewById(R.id.edt_nome);
         btnContinuar = findViewById(R.id.btn_continuar);
+        com.santosdumont.motion.Motion.press(btnContinuar, 0.96f);
         btnVoltarTurno = findViewById(R.id.btn_voltar_turno);
 
         String turno = prefs.getString("turno", "manha");
@@ -95,6 +96,10 @@ public class BoasVindasActivity extends AppCompatActivity {
 
         // Consentimento
         android.widget.CheckBox cbConsentimento = findViewById(R.id.cb_consentimento);
+        if (cbConsentimento != null) {
+            cbConsentimento.setOnCheckedChangeListener((b, checked) ->
+                    com.santosdumont.motion.Motion.pop(b, 1.15f, 150));
+        }
         android.widget.TextView txtSaibaMais = findViewById(R.id.txt_saiba_mais);
         if (txtSaibaMais != null) {
             txtSaibaMais.setOnClickListener(v -> {
@@ -107,8 +112,8 @@ public class BoasVindasActivity extends AppCompatActivity {
                             android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
                 }
                 android.view.View btnEntendi = dialog.findViewById(R.id.btn_entendi_consentimento);
-                if (btnEntendi != null) btnEntendi.setOnClickListener(x -> dialog.dismiss());
-                dialog.show();
+                if (btnEntendi != null) btnEntendi.setOnClickListener(x -> com.santosdumont.motion.DialogMotion.dismiss(dialog));
+                com.santosdumont.motion.DialogMotion.showFrom(dialog, null, 250);
             });
         }
 
@@ -208,7 +213,7 @@ public class BoasVindasActivity extends AppCompatActivity {
         if (btnVoltar != null) btnVoltar.setOnClickListener(v -> dialogConfirmacao.dismiss());
 
         dialogConfirmacao.setCancelable(true);
-        dialogConfirmacao.show();
+        com.santosdumont.motion.DialogMotion.showFrom(dialogConfirmacao, null, 250);
     }
 
 
@@ -285,6 +290,7 @@ public class BoasVindasActivity extends AppCompatActivity {
     }
 
     private void irParaProximaTela() {
+        // (animacao de transicao sera aplicada apos o startActivity)
         SharedPreferences p = getSharedPreferences("app_prefs", MODE_PRIVATE);
         String versaoAtual = getString(R.string.app_version);
         String versaoVista = p.getString("versao_vista", "");
@@ -294,6 +300,7 @@ public class BoasVindasActivity extends AppCompatActivity {
             finish();
         } else {
             startActivity(new Intent(this, ShellActivity.class));
+            com.santosdumont.motion.ScreenMotion.fadeSlide(this);
             finish();
         }
     }

@@ -31,6 +31,7 @@ public class ProfessorPagerAdapter extends RecyclerView.Adapter<ProfessorPagerAd
     private final com.santosdumont.utils.ColorTheme theme;
     private final OnProfessorClickDia listener;
     private final String turno;
+    private final RecyclerView.RecycledViewPool pool = new RecyclerView.RecycledViewPool();
 
     public ProfessorPagerAdapter(ViewPager2 viewPager, OnProfessorClickDia listener) {
         this(viewPager, null, listener, null);
@@ -58,13 +59,18 @@ public class ProfessorPagerAdapter extends RecyclerView.Adapter<ProfessorPagerAd
     public DiaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.pagina_professor_dia, parent, false);
-        return new DiaViewHolder(v);
+        DiaViewHolder h = new DiaViewHolder(v);
+        h.rv.setLayoutManager(new LinearLayoutManager(parent.getContext(), LinearLayoutManager.VERTICAL, false));
+        pool.setMaxRecycledViews(0, 30);
+        h.rv.setRecycledViewPool(pool);
+        h.rv.setHasFixedSize(true);
+        return h;
     }
 
     @Override
     public void onBindViewHolder(@NonNull DiaViewHolder h, int position) {
-        final String dia = DIAS[position];
-        List<ProfessorModel> lista = DataHelper.getProfessoresDoDia(h.itemView.getContext(), dia, turno);
+        final String dia = DIAS[position % DIAS.length]; // rolagem infinita
+        List<ProfessorModel> lista = com.santosdumont.utils.DataCache.getProfessores(h.itemView.getContext(), dia, turno);
         ProfessorAdapter adapter = (theme != null)
                 ? new ProfessorAdapter(lista, theme, professor -> {
                     if (listener != null) listener.onClick(professor, dia);
@@ -73,14 +79,12 @@ public class ProfessorPagerAdapter extends RecyclerView.Adapter<ProfessorPagerAd
                     if (listener != null) listener.onClick(professor, dia);
                 });
         // N14: LinearLayoutManager VERTICAL explicito (1 coluna) — evita 2 colunas acidentais
-        h.rv.setLayoutManager(new LinearLayoutManager(h.itemView.getContext(),
-                LinearLayoutManager.VERTICAL, false));
         h.rv.setAdapter(adapter);
     }
 
     @Override
     public int getItemCount() {
-        return DIAS.length;
+        return Integer.MAX_VALUE; // rolagem infinita (centralizado em MEIO)
     }
 
     public static String diaPorPosicao(int pos) {

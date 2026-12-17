@@ -139,6 +139,7 @@ public class CalendarioFragment extends Fragment {
             if (feriado != null) {
                 tv.setTextColor(0xFFFFD700); // dourado
                 tv.setTextSize(12); // diminui para caber o nome
+                com.santosdumont.motion.Motion.pulse(tv);
             } else if (diaSemana == Calendar.SUNDAY || diaSemana == Calendar.SATURDAY) {
                 tv.setTextColor(corFimSemana);
             } else {
@@ -150,6 +151,7 @@ public class CalendarioFragment extends Fragment {
             final int d = dia;
             tv.setOnClickListener(v -> {
                 diaSelecionado = d;
+                com.santosdumont.motion.Motion.pop(v, 1.1f, 200);
                 desenhar();
                 mostrarTrabalhosDoDia(d);
             });

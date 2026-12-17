@@ -49,29 +49,21 @@ public class NotasFragment extends Fragment {
         tvMaiorNota = view.findViewById(R.id.tvMaiorNota);
         tvPiorMateria = view.findViewById(R.id.tvPiorMateria);
         tvPiorNota = view.findViewById(R.id.tvPiorNota);
+        // Animacao de entrada dos cards
+        com.santosdumont.motion.Motion.enter(tvMaiorMateria, -16, 250, 0);
+        com.santosdumont.motion.Motion.enter(tvMaiorNota, -16, 250, 50);
+        com.santosdumont.motion.Motion.enter(tvPiorMateria, -16, 250, 100);
+        com.santosdumont.motion.Motion.enter(tvPiorNota, -16, 250, 150);
 
         MATERIAS = gerarMateriasParaTurma();
 
         for (String materia : MATERIAS) {
             criarItemMateria(materia);
         }
+        // Cascata na lista de materias
+        com.santosdumont.motion.Motion.stagger(llMaterias, 30);
 
         calcularExtremos();
-
-        // M17: esconde/mostra barra inferior com o teclado
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            boolean imeAberto = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime());
-            if (getActivity() instanceof com.santosdumont.activities.ShellActivity) {
-                com.santosdumont.activities.ShellActivity shell =
-                        (com.santosdumont.activities.ShellActivity) getActivity();
-                if (imeAberto) {
-                    shell.esconderBottomNav();
-                } else {
-                    shell.mostrarBottomNav();
-                }
-            }
-            return insets;
-        });
 
         aplicarTemaNaTela(view);
     }

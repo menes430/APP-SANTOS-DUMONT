@@ -1,5 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog>
+    <versao numero="2.8.0" data="17.12.26" tipo="MINOR">
+        <descricao>Horarios, Frequencia e atualizacao automatica</descricao>
+        <novidades>
+            <item>Atualizacao automatica via GitHub (baixa e instala o APK)</item>
+            <item>Horarios: editar aula com "Mudar em todos" por ID (mesmo prof + mesma materia)</item>
+            <item>Horarios: cor da barra de informacao por aula (individual)</item>
+            <item>Horarios: editor de aula com Aparência (ColorSquareView + BrightnessBarView)</item>
+            <item>Horarios: preview da cor com card de aula (Vexilologia / Amável Pinto / 12:55)</item>
+            <item>Frequencia: cards de Pe-de-Meia (80%) e Escola 10 (90%)</item>
+            <item>Aulas pendentes: notifica as 12:00 e 17:30, marca falta as 12:30 e 18:00</item>
+            <item>Home: card de Frequencia dinamico (risco de perder os beneficios)</item>
+            <item>Loading global com pre-carga (DataCache)</item>
+        </novidades>
+        <melhorias>
+            <item>Swipe na Home entre Proxima Aula e Merenda</item>
+            <item>Accordion "Aparência" no editor de aula</item>
+            <item>Texto livre e "Mudar em todos" com explicacao</item>
+            <item>Botao "Resetar" para a cor da barra</item>
+            <item>Botao "Verificar atualizacoes" no perfil</item>
+            <item>Barra de brilho centralizada (70% padrao)</item>
+            <item>Animacao ao salvar a aula</item>
+        </melhorias>
+        <correcoes>
+            <item>Crash ao editar aula (tema Material)</item>
+            <item>Cor da barra mantida ao mudar materia/professor</item>
+            <item>Texto livre nao afeta a cor</item>
+            <item>Rolagem infinita nos dois sentidos (Horarios, Professores, Merenda)</item>
+            <item>Notificacoes de presenca com fallback de falta automatica</item>
+            <item>Popup "Voce foi a escola?" fora do app (full-screen)</item>
+        </correcoes>
+    </versao>
+
+    <versao numero="2.5.0" data="12.12.26" tipo="MINOR">
+        <descricao>Atualizacao automatica, frequencia com beneficios e aulas pendentes</descricao>
+        <novidades>
+            <item>Atualizacao automatica via GitHub (baixa e instala o APK)</item>
+            <item>Frequencia com cards de Pe-de-Meia (80%) e Escola 10 (90%)</item>
+            <item>Aulas pendentes: notifica as 12:00 e 17:30, marca falta as 12:30 e 18:00</item>
+            <item>Home: card de Frequencia dinamico (100% ate marcar falta)</item>
+            <item>Horarios: editar aula com dropdown de materia/professor</item>
+            <item>Professores e Merenda com rolagem infinita</item>
+            <item>Loading global com pre-carga (DataCache)</item>
+            <item>Botao "Resetar aparencia" no editor de tema</item>
+        </novidades>
+        <melhorias>
+            <item>Swipe na Home entre Proxima Aula e Merenda (segue o dedo)</item>
+            <item>Card de Frequencia na Home mostra risco de perder os beneficios</item>
+            <item>Icone do Instagram na tela "Siga a escola"</item>
+            <item>Accordion "Pe-de-Meia e Escola 10" na Frequencia (economiza espaco)</item>
+            <item>Setas para trocar de mes na Frequencia</item>
+            <item>Barra de progresso real no Loading (pre-carga)</item>
+        </melhorias>
+        <correcoes>
+            <item>Horarios: rolagem infinita nos dois sentidos (esquerda e direita)</item>
+            <item>Horarios: aba e conteudo sincronizados (sem "volta longe")</item>
+            <item>Notificacoes de presenca: fallback de falta automatica (12:30 e 18:00)</item>
+            <item>Popup "Voce foi a escola?" agora funciona fora do app (full-screen)</item>
+            <item>Crash ao editar aula corrigido (tema Material no dialog)</item>
+        </correcoes>
+    </versao>
+
     <versao numero="2.0.0" data="18.10.26" tipo="MAJOR">
         <descricao>A grande atualizacao visual e de experiencia do Santos Dumont</descricao>
         <novidades>
@@ -182,6 +243,26 @@
         </correcoes>
     </versao>
 
+    <versao numero="2.3.0" data="2026-11-30" tipo="MINOR">
+        <descricao>Atualizacao de 30/11: layouts novos de Notas e Trabalhos, notificacoes de trabalho e ajustes de tempo</descricao>
+        <novidades>
+            <item>Notas com layout novo: cards de maior/pior nota lado a lado e 4 bimestres em linha</item>
+            <item>Trabalhos com layout novo: cards com imagem preenchendo, nome, descricao e data</item>
+            <item>Aviso na primeira abertura da tela de Trabalhos (estilo Merenda)</item>
+            <item>Notificacao de trabalho: "Faltam X dias" e some sozinha em 3s</item>
+            <item>Alarme de trabalho dia sim/dia nao no horario escolhido</item>
+        </novidades>
+        <melhorias>
+            <item>Avisos de Frequencia e Merenda agora somem em 3s (era 10s)</item>
+            <item>Scrollbar do dialog de Novo Trabalho movida para a direita</item>
+            <item>Mensagem recomendando escolher um horario mais livre no Novo Trabalho</item>
+        </melhorias>
+        <correcoes>
+            <item>App nao fecha mais ao clicar no "+" de Trabalhos</item>
+            <item>Checkbox "Continuar notificando depois do alarme" removido</item>
+        </correcoes>
+    </versao>
+
     <versao numero="1.0 BETA" data="2026-11-21" tipo="MAJOR">
         <descricao>Chegada da 1.0 BETA VERSION, com tutorial novo e ajustes no envio de dados</descricao>
         <novidades>
@@ -197,5 +278,6 @@
             <item>Envio de dados grava o hash do aparelho no campo device_id (e nao o ID real)</item>
         </correcoes>
     </versao>
+
 
 </changelog>

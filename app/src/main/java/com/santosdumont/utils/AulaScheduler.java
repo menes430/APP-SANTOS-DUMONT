@@ -34,6 +34,21 @@ public class AulaScheduler {
     public static final String ACTION_NOTIFICAR_ESCOLA = "com.santosdumont.NOTIFICAR_ESCOLA";
     public static final int REQ_NOTIF_ESCOLA = 3002;
 
+    public static final String ACTION_VERIFICAR_PRESENCA = "com.santosdumont.VERIFICAR_PRESENCA";
+    public static final int REQ_VERIFICAR_PRESENCA = 4001;
+
+    public static final String ACTION_REVISAR_MANHA = "com.santosdumont.REVISAR_MANHA";
+    public static final int REQ_REVISAR_MANHA = 4002;
+
+    public static final String ACTION_REVISAR_TARDE = "com.santosdumont.REVISAR_TARDE";
+    public static final int REQ_REVISAR_TARDE = 4003;
+
+    public static final String ACTION_FALTA_AUTO_MANHA = "com.santosdumont.FALTA_AUTO_MANHA";
+    public static final int REQ_FALTA_AUTO_MANHA = 4004;
+
+    public static final String ACTION_FALTA_AUTO_TARDE = "com.santosdumont.FALTA_AUTO_TARDE";
+    public static final int REQ_FALTA_AUTO_TARDE = 4005;
+
     // Janelas em minutos desde 00:00
     private static final int[][] JANELAS_MAT = {
         {7 * 60,       9 * 60 + 40},   // 07:00 - 09:40
@@ -69,17 +84,17 @@ public class AulaScheduler {
         // So agenda para Seg-Sex
         boolean diaUtil = (diaSemana >= Calendar.MONDAY && diaSemana <= Calendar.FRIDAY);
 
-        if (diaUtil) {
+        { // agendarAlarme rola sozinho para o proximo dia util
             for (int i = 0; i < janelas.length; i++) {
                 int inicio = janelas[i][0];
                 int fim    = janelas[i][1];
 
-                // INICIAR: se ainda nao passou
-                if (minutoAtual < inicio) {
+                // INICIAR: hoje se ainda nao passou, senao proximo dia util
+                {
                     agendarAlarme(ctx, ACTION_INICIAR, REQ_INICIAR + i, inicio);
                 }
-                // PARAR: se ainda nao passou
-                if (minutoAtual < fim) {
+                // PARAR: hoje se ainda nao passou, senao proximo dia util
+                {
                     agendarAlarme(ctx, ACTION_PARAR, REQ_PARAR + i, fim);
                 }
             }
@@ -96,8 +111,18 @@ public class AulaScheduler {
             NotificationScheduler.agendarNotificacoesDoDia(ctx);
         } catch (Exception ignored) {}
 
-        // Notificacao "foi para a escola?" as 6:30
+        // Notificacao "foi para a escola?" as 7:00
         agendarNotificacaoEscola(ctx);
+
+        // Fallback 12:30: marca falta nas aulas sem resposta
+        // 12:00: notifica aulas da manha nao respondidas
+        agendarAlarme(ctx, ACTION_REVISAR_MANHA, REQ_REVISAR_MANHA, 12 * 60);
+        // 12:30: marca falta automatica nas aulas da manha nao respondidas
+        agendarAlarme(ctx, ACTION_FALTA_AUTO_MANHA, REQ_FALTA_AUTO_MANHA, 12 * 60 + 30);
+        // 17:30: notifica aulas da tarde nao respondidas
+        agendarAlarme(ctx, ACTION_REVISAR_TARDE, REQ_REVISAR_TARDE, 17 * 60 + 30);
+        // 18:00: marca falta automatica nas aulas da tarde nao respondidas
+        agendarAlarme(ctx, ACTION_FALTA_AUTO_TARDE, REQ_FALTA_AUTO_TARDE, 18 * 60);
     }
 
     // ============================================================
@@ -149,18 +174,34 @@ public class AulaScheduler {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
 
-        int[] reqs = {
-                REQ_INICIAR, REQ_INICIAR + 1,
-                REQ_PARAR, REQ_PARAR + 1,
-                REQ_ENVIAR
-        };
+        cancelar(ctx, am, ACTION_INICIAR, REQ_INICIAR);
+        cancelar(ctx, am, ACTION_INICIAR, REQ_INICIAR + 1);
+        cancelar(ctx, am, ACTION_PARAR, REQ_PARAR);
+        cancelar(ctx, am, ACTION_PARAR, REQ_PARAR + 1);
+        cancelar(ctx, am, ACTION_ENVIAR, REQ_ENVIAR);
+        cancelar(ctx, am, ACTION_VERIFICAR_PRESENCA, REQ_VERIFICAR_PRESENCA);
+        cancelar(ctx, am, ACTION_REVISAR_MANHA, REQ_REVISAR_MANHA);
+        cancelar(ctx, am, ACTION_REVISAR_TARDE, REQ_REVISAR_TARDE);
+        cancelar(ctx, am, ACTION_FALTA_AUTO_MANHA, REQ_FALTA_AUTO_MANHA);
+        cancelar(ctx, am, ACTION_FALTA_AUTO_TARDE, REQ_FALTA_AUTO_TARDE);
+        cancelar(ctx, am, ACTION_NOTIFICAR_ESCOLA, REQ_NOTIF_ESCOLA);
+        // presenca: um bloco de 100 codigos por dia da semana (seg=0 ... sex=4)
+        for (int d = 0; d < 5; d++) {
+            for (int i = 0; i < 30; i++) {
+                cancelar(ctx, am, ACTION_NOTIFICAR_PRESENCA, REQ_NOTIF_PRESENCA + (d * 100) + i);
+            }
+        }
+    }
 
-        for (int req : reqs) {
-            Intent i = new Intent(ctx, AulaAlarmReceiver.class);
-            PendingIntent pi = PendingIntent.getBroadcast(
-                    ctx, req, i,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    // O Intent precisa ter a MESMA action usada ao agendar, senao nao casa e nao cancela.
+    private static void cancelar(Context ctx, AlarmManager am, String action, int req) {
+        Intent it = new Intent(ctx, AulaAlarmReceiver.class);
+        it.setAction(action);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, req, it,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) {
             am.cancel(pi);
+            pi.cancel();
         }
     }
 
@@ -170,13 +211,33 @@ public class AulaScheduler {
     public static void agendarNotificacoesDePresenca(Context ctx) {
         SharedPreferences prefs = ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
         String turma = prefs.getString("turma_usuario", "1A MAT");
-        String diaSemana = getDiaSemanaAtual();
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        // Proximos 2 dias UTEIS: hoje (se for dia util) e o seguinte. Sexta -> Segunda.
+        Calendar alvo = Calendar.getInstance();
+        int achados = 0;
+        for (int tentativa = 0; tentativa < 7 && achados < 2; tentativa++) {
+            int dow = alvo.get(Calendar.DAY_OF_WEEK);
+            if (dow != Calendar.SATURDAY && dow != Calendar.SUNDAY) {
+                agendarPresencaDoDia(ctx, am, turma, alvo);
+                achados++;
+            }
+            alvo.add(Calendar.DAY_OF_MONTH, 1);
+        }
+    }
+
+    private static void agendarPresencaDoDia(Context ctx, AlarmManager am, String turma, Calendar dia) {
+        int dow = dia.get(Calendar.DAY_OF_WEEK);
         java.util.List<com.santosdumont.models.Aula> aulas =
-                DataHelper.getHorarios(ctx, turma, diaSemana);
+                DataHelper.getHorarios(ctx, turma, nomeDoDia(dow));
         if (aulas == null || aulas.isEmpty()) return;
 
-        Calendar agora = Calendar.getInstance();
-        int minutoAtual = agora.get(Calendar.HOUR_OF_DAY) * 60 + agora.get(Calendar.MINUTE);
+        String dataFreq = dia.get(Calendar.YEAR) + "-"
+                + dia.get(Calendar.MONTH) + "-"
+                + dia.get(Calendar.DAY_OF_MONTH);
+        // mesmo dia da semana = mesmos codigos (reagendar substitui, nao duplica)
+        int bloco = (dow - Calendar.MONDAY) * 100;
 
         for (int i = 0; i < aulas.size(); i++) {
             com.santosdumont.models.Aula a = aulas.get(i);
@@ -188,46 +249,41 @@ public class AulaScheduler {
             // Notifica 5 min apos o inicio da aula
             int inicioMin = parseHoraMinuto(a.getHorario());
             if (inicioMin <= 0) continue;
-            int fimMin = inicioMin + 5;
+            int alarmeMin = inicioMin + 5;
+
+            Calendar cal = (Calendar) dia.clone();
+            cal.set(Calendar.HOUR_OF_DAY, alarmeMin / 60);
+            cal.set(Calendar.MINUTE, alarmeMin % 60);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            if (cal.getTimeInMillis() <= System.currentTimeMillis()) continue; // ja passou: nao agenda
 
             Intent it = new Intent(ctx, AulaAlarmReceiver.class);
             it.setAction(ACTION_NOTIFICAR_PRESENCA);
             it.putExtra("disciplina", disc);
             it.putExtra("professor", a.getProfessor());
             it.putExtra("horario", a.getHorario());
-            java.util.Calendar calFreq = java.util.Calendar.getInstance();
-            String dataFreq = calFreq.get(java.util.Calendar.YEAR) + "-"
-                    + calFreq.get(java.util.Calendar.MONTH) + "-"
-                    + calFreq.get(java.util.Calendar.DAY_OF_MONTH);
             it.putExtra("dataFreq", dataFreq);
-            int reqCode = REQ_NOTIF_PRESENCA + i;
             PendingIntent pi = PendingIntent.getBroadcast(
-                    ctx, reqCode, it,
+                    ctx, REQ_NOTIF_PRESENCA + bloco + i, it,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            Calendar cal = Calendar.getInstance();
-            cal.set(Calendar.HOUR_OF_DAY, fimMin / 60);
-            cal.set(Calendar.MINUTE, fimMin % 60);
-            cal.set(Calendar.SECOND, 0);
-            cal.set(Calendar.MILLISECOND, 0);
-
-            // Se ja passou, joga pra amanha (proximo dia util)
-            if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
-                cal.add(Calendar.DAY_OF_MONTH, 1);
-            }
-            int diaSemanaCal = cal.get(Calendar.DAY_OF_WEEK);
-            while (diaSemanaCal == Calendar.SATURDAY || diaSemanaCal == Calendar.SUNDAY) {
-                cal.add(Calendar.DAY_OF_MONTH, 1);
-                diaSemanaCal = cal.get(Calendar.DAY_OF_WEEK);
-            }
-
-            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-            if (am == null) continue;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
             } else {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
             }
+        }
+    }
+
+    private static String nomeDoDia(int dow) {
+        switch (dow) {
+            case Calendar.MONDAY:    return "Segunda";
+            case Calendar.TUESDAY:   return "Terça";
+            case Calendar.WEDNESDAY: return "Quarta";
+            case Calendar.THURSDAY:  return "Quinta";
+            case Calendar.FRIDAY:    return "Sexta";
+            default:                 return "Segunda";
         }
     }
 
@@ -260,14 +316,14 @@ public class AulaScheduler {
 
 
     // ============================================================
-    // NOTIFICACAO "FOI PARA A ESCOLA?" AS 6:30
+    // NOTIFICACAO "FOI PARA A ESCOLA?" AS 7:00
     // ============================================================
     private static void agendarNotificacaoEscola(Context ctx) {
         Calendar agora = Calendar.getInstance();
         int diaSemana = agora.get(Calendar.DAY_OF_WEEK);
-        if (diaSemana < Calendar.MONDAY || diaSemana > Calendar.FRIDAY) return;
+        // fim de semana: o calculo abaixo rola para o proximo dia util
         int minutoAtual = agora.get(Calendar.HOUR_OF_DAY) * 60 + agora.get(Calendar.MINUTE);
-        int alvo = 6 * 60 + 30; // 6:30
+        int alvo = 7 * 60; // 7:00
 
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.HOUR_OF_DAY, alvo / 60);
