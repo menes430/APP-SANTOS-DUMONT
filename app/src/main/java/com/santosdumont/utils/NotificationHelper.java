@@ -226,4 +226,26 @@ public class NotificationHelper {
         nm.notify(manha ? 9401 : 9402, b.build());
     }
 
+
+    // Notificacao de atualizacao disponivel (7:00)
+    public static void enviarNotificacaoUpdate(Context context, String versao) {
+        String canal = CHANNEL_ID;
+        createNotificationChannel(context);
+        android.content.Intent intent = new android.content.Intent(context, com.santosdumont.activities.ShellActivity.class);
+        android.app.PendingIntent pi = android.app.PendingIntent.getActivity(
+                context, 9501, intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(context, canal)
+                .setSmallIcon(com.santosdumont.R.drawable.ic_plane)
+                .setContentTitle("Atualização disponível")
+                .setContentText("Versão " + versao + " disponível. Toque para atualizar.")
+                .setStyle(new androidx.core.app.NotificationCompat.BigTextStyle()
+                        .bigText("Versão " + versao + " disponível. Toque para atualizar."))
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH);
+        android.app.NotificationManager nm = (android.app.NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.notify(9501, b.build());
+    }
+
 }

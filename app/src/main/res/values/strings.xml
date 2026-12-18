@@ -2,7 +2,7 @@
 <resources>
     <!-- ===== GERAL ===== -->
     <string name="app_name">Santos Dumont</string>
-    <string name="app_version">2.8.0</string>
+    <string name="app_version">3.0.0</string>
     <string name="voltar">Voltar</string>
     <string name="continuar">Continuar</string>
     <string name="salvar">Salvar</string>
@@ -43,7 +43,7 @@
     <string name="str_hor_rios">Horários</string>
     <string name="str_confira_suas_aulas">Confira suas aulas</string>
     <string name="str_trabalhos">Trabalhos</string>
-    <string name="str_n_o_esque_a">Não esqueça</string>
+    <string name="str_n_o_esque_a">Não esqueça seus trabalhos escolares</string>
     <string name="str_eventos_e_provas">Eventos e provas</string>
     <string name="str_professores">Professores</string>
     <string name="str_veja_seus_professores">Veja seus professores</string>

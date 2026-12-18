@@ -34,6 +34,7 @@ public class HorariosFragment extends Fragment {
     private com.google.android.material.tabs.TabLayout tabDias;
     private String diaAtual;
     private int versaoDados = -1;
+    private AlertDialog dialogEdicao;
 
     private static final String SEGUNDA = "Segunda";
     private static final String TERCA = "Terça";
@@ -58,7 +59,7 @@ public class HorariosFragment extends Fragment {
         vpHorarios = view.findViewById(R.id.vp_horarios);
 
         int diaSemana = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
-        switch (diaSemana) {
+        if (diaAtual == null) switch (diaSemana) {
             case Calendar.MONDAY:    diaAtual = SEGUNDA; break;
             case Calendar.TUESDAY:   diaAtual = TERCA;   break;
             case Calendar.WEDNESDAY: diaAtual = QUARTA;  break;
@@ -97,7 +98,9 @@ public class HorariosFragment extends Fragment {
         tabDias.addOnTabSelectedListener(new com.google.android.material.tabs.TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(com.google.android.material.tabs.TabLayout.Tab tab) {
                 if (sincronizando[0]) return;
-                vpHorarios.setCurrentItem(MEIO + tab.getPosition(), true);
+                int atualPag = vpHorarios.getCurrentItem();
+                int alvoPag = atualPag - Math.floorMod(atualPag, DIAS.length) + tab.getPosition();
+                vpHorarios.setCurrentItem(alvoPag, true);
             }
             @Override public void onTabUnselected(com.google.android.material.tabs.TabLayout.Tab tab) {}
             @Override public void onTabReselected(com.google.android.material.tabs.TabLayout.Tab tab) {}
@@ -146,6 +149,7 @@ public class HorariosFragment extends Fragment {
         aplicarTemaNaTela(view);
     }
 
+    @Override
     public void onResume() {
         super.onResume();
         // NAO reposiciona: deixa o ViewPager2 restaurar sozinho.
@@ -169,6 +173,7 @@ public class HorariosFragment extends Fragment {
     public void onDestroyView() {
         // Não limpa o adapter aqui: o ViewPager2 recicla sozinho e limpar
         // forçava o onResume a tentar recriar tudo (causa do B1.3).
+        if (dialogEdicao != null) { dialogEdicao.dismiss(); dialogEdicao = null; }
         super.onDestroyView();
     }
 
@@ -408,6 +413,7 @@ public class HorariosFragment extends Fragment {
             });
         }
 
+        dialogEdicao = dialog;
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(

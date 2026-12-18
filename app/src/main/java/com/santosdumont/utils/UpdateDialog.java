@@ -46,7 +46,7 @@ public class UpdateDialog {
         if (btnAtualizar != null) {
             btnAtualizar.setOnClickListener(x -> {
                 dialog.dismiss();
-                UpdateChecker.baixarEInstalar(activity, urlApk);
+                UpdateChecker.baixarEInstalar(activity, urlApk, novaVersao);
             });
         }
         if (btnDepois != null) {

@@ -152,4 +152,20 @@ public class PresencaHelper {
             default:                 return "Segunda";
         }
     }
+
+    // Verifica se o aluno marcou "Participei" (presente) em ALGUMA aula hoje
+    public static boolean respondeuPresenteHoje(Context ctx) {
+        android.content.SharedPreferences prefs = ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
+        java.util.Map<String, ?> all = prefs.getAll();
+        for (java.util.Map.Entry<String, ?> e : all.entrySet()) {
+            String k = e.getKey();
+            if (k.startsWith("freq_") && "presente".equals(e.getValue())) {
+                // Verifica se a chave e de hoje (freq_<ano>-<mes>-<dia>_<horario>)
+                String hoje = dataHoje();
+                if (k.contains(hoje)) return true;
+            }
+        }
+        return false;
+    }
+
 }

@@ -115,7 +115,7 @@ public class UpdateChecker {
     // ============================================================
     // BAIXA O APK VIA DownloadManager E ABRE O INSTALADOR
     // ============================================================
-    public static void baixarEInstalar(final android.app.Activity activity, final String urlApk) {
+    public static void baixarEInstalar(final android.app.Activity activity, final String urlApk, final String versao) {
         try {
             android.app.DownloadManager dm = (android.app.DownloadManager)
                     activity.getSystemService(android.content.Context.DOWNLOAD_SERVICE);
@@ -126,9 +126,22 @@ public class UpdateChecker {
                 return;
             }
 
-            String nomeArquivo = "santosdumont_update.apk";
-            android.net.Uri destino = android.net.Uri.fromFile(
-                    new java.io.File(activity.getExternalFilesDir(null), nomeArquivo));
+            String nomeArquivo = "SantosDumont_" + (versao == null ? "update" : versao) + ".apk";
+            // Salva em Downloads (publico, sem permissao) via DownloadManager
+            java.io.File dirDown = android.os.Environment.getExternalStoragePublicDirectory(
+                    android.os.Environment.DIRECTORY_DOWNLOADS);
+            if (!dirDown.exists()) dirDown.mkdirs();
+            java.io.File destinoFile = new java.io.File(dirDown, nomeArquivo);
+            // Apaga APKs antigos (SantosDumont_*.apk) em Downloads
+            try {
+                java.io.File[] antigos = dirDown.listFiles((dir, name) -> name.startsWith("SantosDumont_") && name.endsWith(".apk"));
+                if (antigos != null) {
+                    for (java.io.File f : antigos) {
+                        if (!f.getName().equals(nomeArquivo)) f.delete();
+                    }
+                }
+            } catch (Exception ignored) {}
+            android.net.Uri destino = android.net.Uri.fromFile(destinoFile);
 
             android.app.DownloadManager.Request req = new android.app.DownloadManager.Request(
                     android.net.Uri.parse(urlApk));
@@ -155,7 +168,9 @@ public class UpdateChecker {
                         int status = c.getInt(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS));
                         c.close();
                         if (status == android.app.DownloadManager.STATUS_SUCCESSFUL) {
-                            instalarApk(activity, new java.io.File(activity.getExternalFilesDir(null), "santosdumont_update.apk"));
+                            java.io.File dirDown2 = android.os.Environment.getExternalStoragePublicDirectory(
+                                    android.os.Environment.DIRECTORY_DOWNLOADS);
+                            instalarApk(activity, new java.io.File(dirDown2, "SantosDumont_" + (versao == null ? "update" : versao) + ".apk"));
                             return;
                         } else if (status == android.app.DownloadManager.STATUS_FAILED) {
                             android.widget.Toast.makeText(activity, "Falha no download. Abrindo navegador...", android.widget.Toast.LENGTH_LONG).show();
@@ -254,6 +269,55 @@ public class UpdateChecker {
                     UpdateDialog.mostrar(activity, r[0], r[1], r[2], false); // nao bloqueante
                 } else {
                     android.widget.Toast.makeText(activity, "Você já está na versão mais recente (" + versaoAtual + ")", android.widget.Toast.LENGTH_SHORT).show();
+                }
+            }
+        }.execute();
+    }
+
+
+    // Verifica atualizacao SEM Activity (notifica se houver versao nova)
+    public static void verificarSemActivity(final android.content.Context ctx) {
+        new android.os.AsyncTask<Void, Void, String[]>() {
+            @Override protected String[] doInBackground(Void... voids) {
+                try {
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(
+                            "https://api.github.com/repos/menes430/APP-SANTOS-DUMONT/releases/latest").openConnection();
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setConnectTimeout(4000);
+                    conn.setReadTimeout(4000);
+                    java.io.BufferedReader br = new java.io.BufferedReader(
+                            new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    StringBuilder sb = new StringBuilder();
+                    String l;
+                    while ((l = br.readLine()) != null) sb.append(l);
+                    br.close();
+                    org.json.JSONObject obj = new org.json.JSONObject(sb.toString());
+                    String tag = obj.optString("tag_name", "").replace("v", "").trim();
+                    String body = obj.optString("body", "");
+                    String urlApk = null;
+                    org.json.JSONArray assets = obj.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int i = 0; i < assets.length(); i++) {
+                            org.json.JSONObject a = assets.getJSONObject(i);
+                            if (a.optString("name", "").endsWith(".apk")) {
+                                urlApk = a.optString("browser_download_url", null);
+                                break;
+                            }
+                        }
+                    }
+                    if (tag.isEmpty() || urlApk == null) return null;
+                    return new String[]{tag, urlApk, body};
+                } catch (Exception e) { return null; }
+            }
+            @Override protected void onPostExecute(String[] r) {
+                if (r == null) return;
+                String versaoAtual;
+                try {
+                    versaoAtual = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
+                } catch (Exception e) { versaoAtual = "0.0.0"; }
+                if (compararVersao(r[0], versaoAtual) > 0) {
+                    // Notifica o usuario
+                    NotificationHelper.enviarNotificacaoUpdate(ctx, r[0]);
                 }
             }
         }.execute();

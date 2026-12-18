@@ -49,6 +49,9 @@ public class AulaScheduler {
     public static final String ACTION_FALTA_AUTO_TARDE = "com.santosdumont.FALTA_AUTO_TARDE";
     public static final int REQ_FALTA_AUTO_TARDE = 4005;
 
+    public static final String ACTION_VERIFICAR_UPDATE = "com.santosdumont.VERIFICAR_UPDATE";
+    public static final int REQ_VERIFICAR_UPDATE = 4006;
+
     // Janelas em minutos desde 00:00
     private static final int[][] JANELAS_MAT = {
         {7 * 60,       9 * 60 + 40},   // 07:00 - 09:40
@@ -113,6 +116,8 @@ public class AulaScheduler {
 
         // Notificacao "foi para a escola?" as 7:00
         agendarNotificacaoEscola(ctx);
+        // 7:00: verifica atualizacao do app (todo dia util)
+        agendarAlarme(ctx, ACTION_VERIFICAR_UPDATE, REQ_VERIFICAR_UPDATE, 7 * 60);
 
         // Fallback 12:30: marca falta nas aulas sem resposta
         // 12:00: notifica aulas da manha nao respondidas

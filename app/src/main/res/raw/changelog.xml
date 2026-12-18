@@ -1,5 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog>
+    <versao numero="3.0.0" data="18.12.26" tipo="MAJOR">
+        <descricao>Calendario refeito (Samsung Health), bloqueio fora do app e melhorias</descricao>
+        <novidades>
+            <item>Calendario refeito: meses e anos em circulos (Samsung Health)</item>
+            <item>Calendario: ano expansivel (2025 - 2036) e setas para trocar mes</item>
+            <item>Calendario: lupa de pesquisa (feriados + trabalhos, filtro por texto)</item>
+            <item>Calendario: dia selecionado em quadrado azul; feriados em verde</item>
+            <item>Bloqueio "presta atencao" agora FORA do app (notificacao full-screen apos 3 saidas)</item>
+            <item>Bloqueio: so aparece se o aluno NAO marcou "presente"</item>
+            <item>Acesso rapido: icones novos (nota.png, calendar.png, spoon-and-fork.png)</item>
+            <item>Atualizacao automatica via GitHub (verificacao diaria as 7:00 + download em Downloads)</item>
+            <item>Aulas pendentes: notifica 12:00 e 17:30, marca falta 12:30 e 18:00</item>
+        </novidades>
+        <melhorias>
+            <item>Calendario: cabecalho com mes + ano mais largo</item>
+            <item>Calendario: animacao pop nos botoes (setas, mes, lupa)</item>
+            <item>Calendario: animacao slide + fade ao trocar mes/ano</item>
+            <item>Textos do Acesso rapido: "Suas notas bimestrais", "Nao esqueca seus trabalhos escolares", "Acompanhe as redes sociais da escola"</item>
+            <item>Lupa de pesquisa no estilo Samsung Health</item>
+        </melhorias>
+        <correcoes>
+            <item>Calendario: flick ao abrir os anos (reusa o dialog, sem fechar/abrir)</item>
+            <item>Calendario: aba mais abaixo (nao cobre a bottom nav)</item>
+            <item>Crash ao editar aula (tema Material)</item>
+            <item>Cor da barra mantida ao mudar materia/professor</item>
+            <item>Texto livre nao afeta a cor</item>
+        </correcoes>
+    </versao>
+
     <versao numero="2.8.0" data="17.12.26" tipo="MINOR">
         <descricao>Horarios, Frequencia e atualizacao automatica</descricao>
         <novidades>

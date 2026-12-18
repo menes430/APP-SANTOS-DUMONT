@@ -83,14 +83,22 @@ public class AppLifecycleObserver implements Application.ActivityLifecycleCallba
                 long limite = getTempoLimite();
 
                 if (tempoFora >= limite) {
-                    // Aumenta o contador de saidas (proxima vez sera mais rigoroso)
+                    // So abre o BloqueioActivity se:
+                    // 1) o aluno NAO respondeu "presente" hoje
+                    // 2) o contador de saidas (notificacoes) >= 3
                     int saidas = prefs.getInt("saidas_consecutivas", 0);
-                    prefs.edit().putInt("saidas_consecutivas", saidas + 1).apply();
-
-                    mostrandoBloqueio = true;
-                    Intent i = new Intent(activity, com.santosdumont.activities.BloqueioActivity.class);
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    activity.startActivity(i);
+                    boolean respondeuPresente = PresencaHelper.respondeuPresenteHoje(activity);
+                    // O bloqueio agora e FORA do app (notificacao full-screen do AtencaoReceiver).
+                    // Nao abre mais o BloqueioActivity aqui.
+                    // (Se quiser o bloqueio dentro do app tambem, descomente o bloco abaixo.)
+                    /*
+                    if (!respondeuPresente && saidas >= 3) {
+                        mostrandoBloqueio = true;
+                        Intent i = new Intent(activity, com.santosdumont.activities.BloqueioActivity.class);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(i);
+                    }
+                    */
                 }
             }
             timestampSaiu = 0;

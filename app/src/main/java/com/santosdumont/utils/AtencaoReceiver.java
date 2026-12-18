@@ -121,6 +121,16 @@ public class AtencaoReceiver extends BroadcastReceiver {
             PendingIntent pi = PendingIntent.getActivity(context, REQ_ALARME, abrir,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
+            // Se saidas >= 3: notificacao FULL-SCREEN (abre o BloqueioActivity fora do app)
+            int saidasAgora = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                    .getInt("saidas_consecutivas", 0);
+            boolean fullScreen = saidasAgora >= 3;
+
+            Intent abrirFull = new Intent(context, com.santosdumont.activities.BloqueioActivity.class);
+            abrirFull.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent piFull = PendingIntent.getActivity(context, 9502, abrirFull,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
             NotificationCompat.Builder b = new NotificationCompat.Builder(context, CANAL_ID)
                     .setSmallIcon(R.drawable.ic_book)
                     .setContentTitle("Aten\u00e7\u00e3o!")
@@ -132,7 +142,15 @@ public class AtencaoReceiver extends BroadcastReceiver {
                     .setAutoCancel(true)
                     .setContentIntent(pi);
 
+            if (fullScreen) {
+                b.setFullScreenIntent(piFull, true);
+            }
+
             nm.notify(NOTIF_ID, b.build());
+            // Incrementa o contador de notificacoes (saidas)
+            android.content.SharedPreferences prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
+            int saidas = prefs.getInt("saidas_consecutivas", 0);
+            prefs.edit().putInt("saidas_consecutivas", saidas + 1).apply();
         } catch (Exception ignored) {}
     }
 }
