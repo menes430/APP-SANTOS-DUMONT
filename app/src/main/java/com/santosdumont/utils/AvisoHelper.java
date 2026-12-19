@@ -51,11 +51,14 @@ public class AvisoHelper {
         if (txtTitulo != null) txtTitulo.setText(titulo);
         if (txtMensagem != null) txtMensagem.setText(mensagem);
 
-        dialog.setOnDismissListener(d -> emAndamento = false);
+        final Handler handler = new Handler(Looper.getMainLooper());
+        dialog.setOnDismissListener(d -> {
+            emAndamento = false;
+            handler.removeCallbacksAndMessages(null);
+        });
 
         if (btnEntendi != null) {
             btnEntendi.setEnabled(false);
-            final Handler handler = new Handler(Looper.getMainLooper());
             final int[] restantes = { segundos };
             btnEntendi.setText("Entendi (" + restantes[0] + "s)");
 

@@ -141,7 +141,15 @@ public class CardapioFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        sincronizarSemana(true);
+        // Sincroniza apenas o tab selecionado (sem reposicionar o pager — evita "volta longe")
+        if (vpCardapio == null || tabSemanas == null) return;
+        int semanaAtual = DataHelper.getSemanaAtual(requireContext());
+        int real = (semanaAtual - 1) % 4;
+        if (real < 0) real += 4;
+        com.google.android.material.tabs.TabLayout.Tab tab = tabSemanas.getTabAt(real);
+        if (tab != null && !tab.isSelected()) {
+            tab.select();
+        }
     }
 
     private void sincronizarSemana(boolean animar) {

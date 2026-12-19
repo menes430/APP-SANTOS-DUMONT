@@ -51,7 +51,7 @@ public class UpdateChecker {
                     StringBuilder sb = new StringBuilder();
                     String l;
                     while ((l = br.readLine()) != null) sb.append(l);
-                    br.close();
+                    try { br.close(); } catch (Exception ignored) {}
 
                     JSONObject obj = new JSONObject(sb.toString());
                     String tag = obj.optString("tag_name", "").replace("v", "").trim();
