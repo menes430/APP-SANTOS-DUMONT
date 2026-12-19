@@ -338,15 +338,11 @@ public class TrabalhosFragment extends Fragment {
     }
 
     private void verificarPermissaoCamera() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
-                    == PackageManager.PERMISSION_GRANTED) {
-                abrirCameraDireto();
-            } else {
-                permissaoCameraLauncher.launch(Manifest.permission.CAMERA);
-            }
-        } else {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
             abrirCameraDireto();
+        } else {
+            permissaoCameraLauncher.launch(Manifest.permission.CAMERA);
         }
     }
 

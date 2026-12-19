@@ -48,10 +48,7 @@ public class TrabalhoAlarmeHelper {
         Intent intent = new Intent(ctx, NotificationReceiver.class);
         intent.putExtra(EXTRA_ID, id);
 
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            flags |= PendingIntent.FLAG_IMMUTABLE;
-        }
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
         PendingIntent pi = PendingIntent.getBroadcast(ctx, requestCode, intent, flags);
         if (pi != null) {

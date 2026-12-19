@@ -204,13 +204,9 @@ public class UpdateChecker {
             if (!apk.exists()) return;
             android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
             android.net.Uri uri;
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                uri = androidx.core.content.FileProvider.getUriForFile(
-                        activity, activity.getPackageName() + ".fileprovider", apk);
-                intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            } else {
-                uri = android.net.Uri.fromFile(apk);
-            }
+            uri = androidx.core.content.FileProvider.getUriForFile(
+                    activity, activity.getPackageName() + ".fileprovider", apk);
+            intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
             intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             activity.startActivity(intent);

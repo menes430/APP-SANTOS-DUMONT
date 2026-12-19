@@ -1,0 +1,5 @@
+ app/src/main/java/com/santosdumont/activities/ShellActivity.java    | 16 [32m+++++++[m[31m---------[m
+ app/src/main/java/com/santosdumont/fragments/TrabalhosFragment.java | 12 [32m++++[m[31m--------[m
+ app/src/main/java/com/santosdumont/utils/TrabalhoAlarmeHelper.java  |  5 [32m+[m[31m----[m
+ app/src/main/java/com/santosdumont/utils/UpdateChecker.java         | 10 [32m+++[m[31m-------[m
+ 4 files changed, 15 insertions(+), 28 deletions(-)

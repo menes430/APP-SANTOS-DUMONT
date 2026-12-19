@@ -193,14 +193,13 @@ public class ShellActivity extends AppCompatActivity {
     }
 
     private void aplicarCorStatusBar(androidx.core.view.WindowInsetsControllerCompat c) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            int corFundo;
-            if (com.santosdumont.utils.ThemePrefs.isPadrao(this)) {
-                corFundo = 0xFF121716; // Fundo padrao do app
-            } else {
-                corFundo = com.santosdumont.utils.ThemePrefs.getColorTheme(this).getBackground();
-            }
-            getWindow().setStatusBarColor(corFundo);
+        int corFundo;
+        if (com.santosdumont.utils.ThemePrefs.isPadrao(this)) {
+            corFundo = 0xFF121716; // Fundo padrao do app
+        } else {
+            corFundo = com.santosdumont.utils.ThemePrefs.getColorTheme(this).getBackground();
+        }
+        getWindow().setStatusBarColor(corFundo);
 
             // Calcula se o fundo e' escuro para mudar a cor do texto (icones)
             int r = (corFundo >> 16) & 0xFF;
@@ -209,7 +208,6 @@ public class ShellActivity extends AppCompatActivity {
             double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
             boolean escuro = lum < 0.5;
             c.setAppearanceLightStatusBars(!escuro); // true = icones escuros
-        }
     }
 
     // ============================================================
