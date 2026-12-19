@@ -215,12 +215,12 @@
     <!-- ===== FREQUENCIA: PERCENTUAIS ===== -->
     <string name="freq_pdm_muito_baixa">Risco alto — abaixo de 80%</string>
     <string name="freq_pdm_limite">No limite (80%)</string>
-    <string name="freq_pdm_ok">Acima de 80% — ok</string>
+    <string name="freq_pdm_ok">Acima de 80% — OK</string>
     <string name="freq_pdm_boa">Boa — acima de 90%</string>
     <string name="freq_pdm_excelente">Excelente — 100%</string>
     <string name="freq_e10_muito_baixa">Risco alto — abaixo de 90%</string>
     <string name="freq_e10_limite">No limite (90%)</string>
-    <string name="freq_e10_ok">Acima de 90% — ok</string>
+    <string name="freq_e10_ok">Acima de 90% — OK</string>
     <string name="freq_e10_boa">Boa — quase 100%</string>
     <string name="freq_e10_excelente">Excelente — 100%</string>
     <string name="freq_sem_dados">Marque presenças para calcular</string>
