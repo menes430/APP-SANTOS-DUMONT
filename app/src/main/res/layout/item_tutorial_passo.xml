@@ -30,7 +30,8 @@
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_home"
-                app:tint="#FFFFFF" />
+                app:tint="#FFFFFF" 
+    android:contentDescription="@null" />
 
         </com.google.android.material.card.MaterialCardView>
 

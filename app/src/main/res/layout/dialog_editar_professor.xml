@@ -23,7 +23,8 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:src="@drawable/ic_person"
-                app:tint="#4ADE80" />
+                app:tint="#4ADE80" 
+    android:contentDescription="@null" />
 
             <TextView
                 android:id="@+id/tvTituloEditarProfessor"

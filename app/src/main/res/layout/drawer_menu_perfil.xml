@@ -36,7 +36,8 @@
                     android:layout_height="28dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_person"
-                    app:tint="#FFFFFF" />
+                    app:tint="#FFFFFF" 
+    android:contentDescription="@null" />
             </FrameLayout>
 
             <LinearLayout
@@ -88,7 +89,8 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@drawable/ic_person"
-                app:tint="#FFFFFF" />
+                app:tint="#FFFFFF" 
+    android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="0dp"
@@ -121,7 +123,8 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@drawable/ic_book"
-                app:tint="#FFFFFF" />
+                app:tint="#FFFFFF" 
+    android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="0dp"
@@ -154,7 +157,8 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@drawable/ic_plane"
-                app:tint="#FFFFFF" />
+                app:tint="#FFFFFF" 
+    android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="0dp"

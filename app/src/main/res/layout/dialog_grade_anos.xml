@@ -33,7 +33,7 @@
                     android:layout_height="36dp"
                     android:padding="6dp"
                     android:src="@drawable/left_arrow"
-                    app:tint="#FFFFFF" />
+                    app:tint="#FFFFFF"  android:contentDescription="@null" />
 
                 <TextView
                     android:id="@+id/tv_ano_anos"
@@ -51,7 +51,7 @@
                     android:layout_height="36dp"
                     android:padding="6dp"
                     android:src="@drawable/right_arrow"
-                    app:tint="#FFFFFF" />
+                    app:tint="#FFFFFF"  android:contentDescription="@null" />
             </LinearLayout>
 
             <GridLayout

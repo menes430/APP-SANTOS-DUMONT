@@ -29,7 +29,8 @@
                     android:layout_width="28dp"
                     android:layout_height="28dp"
                     android:src="@android:drawable/ic_menu_edit"
-                    app:tint="#0D99FF" />
+                    app:tint="#0D99FF" 
+    android:contentDescription="@null" />
 
                 <TextView
                     android:id="@+id/tvTituloEditarAulaSD"

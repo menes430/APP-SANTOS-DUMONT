@@ -43,7 +43,8 @@
                 android:layout_height="80dp"
                 android:layout_marginBottom="16dp"
                 android:src="@drawable/sol"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitCenter" 
+    android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -88,7 +89,8 @@
                 android:layout_height="80dp"
                 android:layout_marginBottom="16dp"
                 android:src="@drawable/por_do_sol"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitCenter" 
+    android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
