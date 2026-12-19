@@ -128,7 +128,6 @@ public class HomeFragment extends Fragment {
         configurarCardsHome(view);
 
         // Animacao dos cards
-        // animarCards(view); // desativado - RecyclerView tem sua propria animacao
 
         atualizarProximaAula();
 
@@ -768,32 +767,6 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    private void animarCards(View view) {
-        android.view.View[] cards = {
-                view.findViewById(R.id.cardProximaAula),
-                view.findViewById(R.id.cardFrequencia),
-                view.findViewById(R.id.cardHorarios),
-                view.findViewById(R.id.cardCardapio),
-                view.findViewById(R.id.cardTrabalhos),
-                view.findViewById(R.id.cardCalendario),
-                view.findViewById(R.id.cardProfessores),
-                view.findViewById(R.id.cardNotas),
-                view.findViewById(R.id.cardInstagram)
-        };
-        long delay = 60;
-        for (int i = 0; i < cards.length; i++) {
-            if (cards[i] == null) continue;
-            cards[i].setAlpha(0f);
-            cards[i].setTranslationY(40f);
-            cards[i].animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay(i * delay)
-                    .setDuration(400)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                    .start();
-        }
-    }
 
 
 
