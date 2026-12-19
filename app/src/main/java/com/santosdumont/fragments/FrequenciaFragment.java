@@ -413,7 +413,7 @@ public class FrequenciaFragment extends Fragment {
         if (tvPct == null || tvNome == null || tvFrase == null || tvFaltas == null) return;
 
         tvNome.setText(nome);
-        tvPct.setText(String.format("%.0f%%", pct));
+        tvPct.setText(String.format(java.util.Locale.ROOT, "%.0f%%", pct));
 
         String frase;
         if (total == 0) {

@@ -223,12 +223,12 @@ public class NotasFragment extends Fragment {
         double soma = 0;
         for (double n : notas) soma += n;
 
-        tvSoma.setText("Soma: " + String.format("%.1f", soma).replace(".", ","));
+        tvSoma.setText("Soma: " + String.format(java.util.Locale.ROOT, "%.1f", soma).replace(".", ","));
 
         if (notas.size() >= 2) {
             double media = soma / notas.size();
             double arredondada = Math.round(media * 10.0) / 10.0;
-            tvMedia.setText("Media: " + String.format("%.1f", arredondada).replace(".", ","));
+            tvMedia.setText("Media: " + String.format(java.util.Locale.ROOT, "%.1f", arredondada).replace(".", ","));
             if (arredondada < 6.0) {
                 tvMedia.setTextColor(Color.parseColor("#F87171"));
             } else {
@@ -300,9 +300,9 @@ public class NotasFragment extends Fragment {
         if (piorNota > 10) piorNota = 0;
 
         tvMaiorMateria.setText(String.join(" e ", maioresMaterias));
-        tvMaiorNota.setText(String.format("%.1f", maiorNota).replace(".", ","));
+        tvMaiorNota.setText(String.format(java.util.Locale.ROOT, "%.1f", maiorNota).replace(".", ","));
         tvPiorMateria.setText(String.join(" e ", pioresMaterias));
-        tvPiorNota.setText(String.format("%.1f", piorNota).replace(".", ","));
+        tvPiorNota.setText(String.format(java.util.Locale.ROOT, "%.1f", piorNota).replace(".", ","));
     }
 
     // ============================================================

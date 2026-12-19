@@ -691,7 +691,7 @@ public class DataHelper {
     // N18: Centraliza o nome das materias (apenas APROF e PDV ficam resumidas)
     public static String getNomeMateriaCompleto(String sigla) {
         if (sigla == null) return "";
-        String disc = sigla.trim().toUpperCase();
+        String disc = sigla.trim().toUpperCase(java.util.Locale.ROOT);
         switch (disc) {
             case "MAT": return "Matemática";
             case "PORT": return "Português";
@@ -1009,8 +1009,8 @@ public class DataHelper {
         }
 
         for (CardapioItem item : itens) {
-            if (item.getDiaSemana() != null && item.getDiaSemana().toLowerCase().startsWith(
-                    diaHoje.toLowerCase().substring(0, 3))) {
+            if (item.getDiaSemana() != null && item.getDiaSemana().toLowerCase(java.util.Locale.ROOT).startsWith(
+                    diaHoje.toLowerCase(java.util.Locale.ROOT).substring(0, 3))) {
                 return item.getNomePrato();
             }
         }

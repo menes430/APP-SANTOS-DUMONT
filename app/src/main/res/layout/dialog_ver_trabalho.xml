@@ -21,6 +21,7 @@
             android:id="@+id/edtNome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="Nome do trabalho"
             android:background="@drawable/bg_input"
             android:padding="12dp"
             android:inputType="text"

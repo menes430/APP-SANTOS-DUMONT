@@ -49,6 +49,7 @@
             android:id="@+id/edtNomeProfessor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="Nome"
             android:background="@drawable/bg_edt_nota"
             android:padding="12dp"
             android:textColor="#FFFFFF"

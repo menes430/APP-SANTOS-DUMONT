@@ -124,13 +124,13 @@
                 android:layout_marginEnd="6dp">
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Matiz (H)" android:textColor="#AAAAAA" android:textSize="11sp" />
-                <EditText android:id="@+id/edtH" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" />
+                <EditText android:id="@+id/edtH" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" android:hint="Matiz (H)" />
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saturação (S)" android:textColor="#AAAAAA" android:textSize="11sp" android:layout_marginTop="6dp" />
-                <EditText android:id="@+id/edtS" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" />
+                <EditText android:id="@+id/edtS" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" android:hint="Saturação (S)" />
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Brilho (B)" android:textColor="#AAAAAA" android:textSize="11sp" android:layout_marginTop="6dp" />
-                <EditText android:id="@+id/edtB" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" />
+                <EditText android:id="@+id/edtB" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" android:hint="Brilho (B)" />
             </LinearLayout>
 
             <LinearLayout
@@ -141,13 +141,13 @@
                 android:layout_marginStart="6dp">
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vermelho (R)" android:textColor="#AAAAAA" android:textSize="11sp" />
-                <EditText android:id="@+id/edtR" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" />
+                <EditText android:id="@+id/edtR" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" android:hint="Vermelho (R)" />
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Verde (G)" android:textColor="#AAAAAA" android:textSize="11sp" android:layout_marginTop="6dp" />
-                <EditText android:id="@+id/edtG" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" />
+                <EditText android:id="@+id/edtG" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" android:hint="Verde (G)" />
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Azul (B)" android:textColor="#AAAAAA" android:textSize="11sp" android:layout_marginTop="6dp" />
-                <EditText android:id="@+id/edtAzul" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" />
+                <EditText android:id="@+id/edtAzul" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="#FFFFFF" android:textSize="13sp" android:background="#222831" android:padding="8dp" android:hint="Azul (B)" />
             </LinearLayout>
         </LinearLayout>
 

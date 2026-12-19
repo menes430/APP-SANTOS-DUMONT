@@ -49,7 +49,7 @@ public class Aula {
 
     // ID da aula (mesmo professor + mesma materia = mesmo ID)
     public String aulaId() {
-        String d = getDisciplina() == null ? "" : getDisciplina().trim().toUpperCase();
+        String d = getDisciplina() == null ? "" : getDisciplina().trim().toUpperCase(java.util.Locale.ROOT);
         String p = getProfessor() == null ? "" : getProfessor().trim();
         return (d + "|" + p).hashCode() + "";
     }

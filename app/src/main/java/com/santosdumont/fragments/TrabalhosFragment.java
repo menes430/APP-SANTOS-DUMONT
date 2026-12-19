@@ -230,7 +230,7 @@ public class TrabalhosFragment extends Fragment {
         edtDataCache.setOnClickListener(v -> {
             DatePickerDialog dpd = new DatePickerDialog(requireContext(),
                     (dp, year, month, day) -> {
-                        edtDataCache.setText(String.format("%02d/%02d/%04d", day, month + 1, year));
+                        edtDataCache.setText(String.format(java.util.Locale.ROOT, "%02d/%02d/%04d", day, month + 1, year));
                         anoAtual = year; mesAtual = month; diaAtual = day;
                     }, anoAtual, mesAtual, diaAtual);
             dpd.show();
@@ -239,7 +239,7 @@ public class TrabalhosFragment extends Fragment {
         edtHoraCache.setOnClickListener(v -> {
             TimePickerDialog tpd = new TimePickerDialog(requireContext(),
                     (tp, hour, minute) -> {
-                        edtHoraCache.setText(String.format("%02d:%02d", hour, minute));
+                        edtHoraCache.setText(String.format(java.util.Locale.ROOT, "%02d:%02d", hour, minute));
                         horaAtual = hour; minutoAtual = minute;
                     }, horaAtual, minutoAtual, true);
             tpd.show();

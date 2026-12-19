@@ -125,7 +125,7 @@ public class CalendarioFragment extends Fragment {
         int corDiaSemana = isPadrao ? Color.WHITE : t.getTextPrimary();
         int corFimSemana = isPadrao ? Color.parseColor("#FF6B6B") : t.getPrimary();
 
-        tvMes.setText(MESES[mesAtual].toLowerCase() + " " + anoAtual);
+        tvMes.setText(MESES[mesAtual].toLowerCase(java.util.Locale.ROOT) + " " + anoAtual);
         if (!isPadrao) tvMes.setTextColor(t.getTextPrimary());
 
         grid.removeAllViews();
@@ -501,11 +501,11 @@ public class CalendarioFragment extends Fragment {
         }
 
         final Runnable atualizar = () -> {
-            String q = edtBusca.getText().toString().trim().toLowerCase();
+            String q = edtBusca.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
             StringBuilder sb = new StringBuilder();
             int count = 0;
             for (String s : todos) {
-                if (q.isEmpty() || s.toLowerCase().contains(q)) {
+                if (q.isEmpty() || s.toLowerCase(java.util.Locale.ROOT).contains(q)) {
                     sb.append("\u2022 ").append(s).append("\n");
                     count++;
                     if (count >= 20) break;

@@ -56,7 +56,7 @@ public class FeriadosHelper {
      * Retorna o nome do feriado para a data, ou null se não for feriado.
      */
     public static String getFeriado(int ano, int mes, int dia) {
-        String chave = String.format("%02d-%02d", mes + 1, dia);
+        String chave = String.format(java.util.Locale.ROOT, "%02d-%02d", mes + 1, dia);
         // Verifica os móveis primeiro (podem sobrescrever)
         Map<String, String> moveisAno = MOVEIS.get(ano);
         if (moveisAno != null && moveisAno.containsKey(chave)) {

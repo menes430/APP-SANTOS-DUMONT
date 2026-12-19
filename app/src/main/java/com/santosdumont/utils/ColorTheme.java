@@ -165,7 +165,7 @@ public class ColorTheme {
         if (isPadrao) return getCorMateriaPadrao(materia, professor);
         if (materia == null) return hslToRgb(hue, sat * 0.2, 20);
 
-        String m = materia.toUpperCase().trim();
+        String m = materia.toUpperCase(java.util.Locale.ROOT).trim();
         // Normaliza PDV / PROJVIDA / PROJETO DE VIDA
         if (m.equals("PROJVIDA") || m.equals("PROJETO DE VIDA")) m = "PDV";
 
