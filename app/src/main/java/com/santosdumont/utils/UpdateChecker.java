@@ -47,11 +47,15 @@ public class UpdateChecker {
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(8000);
-                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    BufferedReader br = null;
                     StringBuilder sb = new StringBuilder();
-                    String l;
-                    while ((l = br.readLine()) != null) sb.append(l);
-                    br.close();
+                    try {
+                        br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        String l;
+                        while ((l = br.readLine()) != null) sb.append(l);
+                    } finally {
+                        if (br != null) try { br.close(); } catch (Exception ignored) {}
+                    }
 
                     JSONObject obj = new JSONObject(sb.toString());
                     String tag = obj.optString("tag_name", "").replace("v", "").trim();
@@ -231,12 +235,16 @@ public class UpdateChecker {
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
                     conn.setConnectTimeout(4000);
                     conn.setReadTimeout(4000);
-                    java.io.BufferedReader br = new java.io.BufferedReader(
-                            new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    java.io.BufferedReader br = null;
                     StringBuilder sb = new StringBuilder();
-                    String l;
-                    while ((l = br.readLine()) != null) sb.append(l);
-                    br.close();
+                    try {
+                        br = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        String l;
+                        while ((l = br.readLine()) != null) sb.append(l);
+                    } finally {
+                        if (br != null) try { br.close(); } catch (Exception ignored) {}
+                    }
                     org.json.JSONObject obj = new org.json.JSONObject(sb.toString());
                     String tag = obj.optString("tag_name", "").replace("v", "").trim();
                     String body = obj.optString("body", "");
@@ -285,12 +293,16 @@ public class UpdateChecker {
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
                     conn.setConnectTimeout(4000);
                     conn.setReadTimeout(4000);
-                    java.io.BufferedReader br = new java.io.BufferedReader(
-                            new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    java.io.BufferedReader br = null;
                     StringBuilder sb = new StringBuilder();
-                    String l;
-                    while ((l = br.readLine()) != null) sb.append(l);
-                    br.close();
+                    try {
+                        br = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        String l;
+                        while ((l = br.readLine()) != null) sb.append(l);
+                    } finally {
+                        if (br != null) try { br.close(); } catch (Exception ignored) {}
+                    }
                     org.json.JSONObject obj = new org.json.JSONObject(sb.toString());
                     String tag = obj.optString("tag_name", "").replace("v", "").trim();
                     String body = obj.optString("body", "");
