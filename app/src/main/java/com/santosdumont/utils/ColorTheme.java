@@ -217,7 +217,7 @@ public class ColorTheme {
         if (materia == null) return 0xFF2A2A2A;
         if (professor == null) professor = "";
 
-        String m = materia.toUpperCase().trim();
+        String m = materia.toUpperCase(java.util.Locale.ROOT).trim();
         String p = professor.trim();
 
         // Normaliza PDV / PROJVIDA
