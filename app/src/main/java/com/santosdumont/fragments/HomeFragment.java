@@ -336,7 +336,6 @@ public class HomeFragment extends Fragment {
         if (rvIdeias == null) return;
 
         rvIdeias.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        rvIdeias.setHasFixedSize(true);
 
         List<IdeiaModel> ideias = new ArrayList<>();
         ideias.add(new IdeiaModel("[\uD83D\uDDFA\uFE0F]", getString(R.string.ideia_mapa),       getString(R.string.ideia_mapa_desc)));
@@ -414,7 +413,6 @@ public class HomeFragment extends Fragment {
 
         final ArrayList<CardHomeModel> listaFinal = cards;
         rv.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(requireContext(), 2));
-        rv.setHasFixedSize(true);
         rv.setItemViewCacheSize(20);
 
         CardHomeAdapter adapter = new CardHomeAdapter(requireContext(), listaFinal, card -> {
@@ -551,7 +549,7 @@ public class HomeFragment extends Fragment {
                             .putBoolean("modo_dev", true)
                             .putString("nome_usuario", novoNome)
                             .putString("turma_usuario", "DEV")
-                            .commit();
+                            .apply();
                     startActivity(new android.content.Intent(
                             requireContext(),
                             com.santosdumont.activities.DevMenuActivity.class));

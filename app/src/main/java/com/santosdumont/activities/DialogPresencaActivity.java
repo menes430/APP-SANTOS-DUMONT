@@ -97,6 +97,7 @@ public class DialogPresencaActivity extends AppCompatActivity {
     }
 
     @Override
+    @android.annotation.SuppressLint("MissingSuperCall")
     public void onBackPressed() {
         // Nao permite voltar sem responder
     }

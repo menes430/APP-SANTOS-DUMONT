@@ -746,7 +746,7 @@ public class DataHelper {
             if (json == null || json.isEmpty()) return;
             String jsonCorrigido = json.replace("Ter\u00e7a", "Terça");
             if (!jsonCorrigido.equals(json)) {
-                sp.edit().putString(KEY, jsonCorrigido).commit();
+                sp.edit().putString(KEY, jsonCorrigido).apply();
             }
         } catch (Exception ignored) {}
     }

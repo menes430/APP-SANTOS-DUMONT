@@ -140,6 +140,7 @@ public class ChangelogActivity extends AppCompatActivity {
     }
 
     @Override
+    @android.annotation.SuppressLint("MissingSuperCall")
     public void onBackPressed() {
         // M15: Changelog -> Tutorial
         startActivity(new android.content.Intent(this, TutorialActivity.class));

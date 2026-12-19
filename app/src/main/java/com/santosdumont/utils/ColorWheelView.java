@@ -27,6 +27,7 @@ public class ColorWheelView extends View {
     private final Paint paintRoda = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintIndicador = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBorda = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint paintFuro = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private float cx, cy, raioExterno, raioInterno, raioIndicador;
 
@@ -98,10 +99,9 @@ public class ColorWheelView extends View {
         canvas.drawCircle(cx, cy, raioExterno, paintRoda);
 
         // Desenha o miolo (furo central - fundo escuro)
-        Paint furo = new Paint(Paint.ANTI_ALIAS_FLAG);
-        furo.setStyle(Paint.Style.FILL);
-        furo.setColor(0xFF1A1A1A);
-        canvas.drawCircle(cx, cy, raioInterno, furo);
+        paintFuro.setStyle(Paint.Style.FILL);
+        paintFuro.setColor(0xFF1A1A1A);
+        canvas.drawCircle(cx, cy, raioInterno, paintFuro);
 
         // Desenha o indicador na posicao do hue atual
         float anguloRad = (float) Math.toRadians(hueAtual);
