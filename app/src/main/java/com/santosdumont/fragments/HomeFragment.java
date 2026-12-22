@@ -376,19 +376,19 @@ public class HomeFragment extends Fragment {
         // Monta a lista de cards
         ArrayList<CardHomeModel> cards = new ArrayList<>();
         cards.add(new CardHomeModel("trabalhos", "Trabalhos", "N\u00e3o esque\u00e7a seus trabalhos escolares",
-                0xFF167B55, 0xFFFFFFFF, "ic_book"));
+                0xFF167B55, 0xFFFFFFFF, "multiple_users_silhouette"));
         cards.add(new CardHomeModel("horarios", "Hor\u00e1rios", "Confira suas aulas",
-                0xFF3167D9, 0xFFFFFFFF, "ic_clock"));
+                0xFF3167D9, 0xFFFFFFFF, "clock"));
         cards.add(new CardHomeModel("cardapio", "Merenda", "Veja a refei\u00e7\u00e3o",
                 0xFFD96827, 0xFFFFFFFF, "spoon_and_fork"));
         cards.add(new CardHomeModel("professores", "Professores", "Veja seus professores",
-                0xFF51439A, 0xFFFFFFFF, "ic_person"));
+                0xFF51439A, 0xFFFFFFFF, "lecture"));
         cards.add(new CardHomeModel("notas", "Notas", "Suas notas bimestrais",
-                0xFF3167D9, 0xFFFFFFFF, "nota"));
+                0xFF3167D9, 0xFFFFFFFF, "hundred_points"));
         cards.add(new CardHomeModel("calendario", "Calend\u00e1rio", "Eventos e provas",
                 0xFF147A78, 0xFFFFFFFF, "calendar"));
         cards.add(new CardHomeModel("instagram", "Instagram", "Acompanhe as redes sociais da escola",
-                0xFFA84068, 0xFFFFFFFF, "ic_instagram"));
+                0xFFA84068, 0xFFFFFFFF, "instagram"));
 
         // Ordena conforme SharedPreferences
         String ordemSalva = prefs.getString("home_ordem_cards", "");

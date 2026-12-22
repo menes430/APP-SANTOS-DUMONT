@@ -46,9 +46,21 @@ public class CardHomeAdapter extends RecyclerView.Adapter<CardHomeAdapter.VH> {
         h.txtSub.setText(c.getSubtitulo());
         h.card.setCardBackgroundColor(c.getCorFundo());
 
+        // Limpa o icone e o tint antigos (evita bug de reciclagem)
+        h.img.setImageDrawable(null);
+        h.img.setImageTintList(null);
+
         int resId = ctx.getResources().getIdentifier(
                 c.getIcone(), "drawable", ctx.getPackageName());
         if (resId != 0) h.img.setImageResource(resId);
+
+        // Instagram: mantem a cor original (sem tint)
+        // Os outros: tint branco (visivel no card escuro)
+        if ("instagram".equals(c.getIcone())) {
+            h.img.setImageTintList(null);
+        } else {
+            h.img.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        }
 
         h.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onClick(c);
