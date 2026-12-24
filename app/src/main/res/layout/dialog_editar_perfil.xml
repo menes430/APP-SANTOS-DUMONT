@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Editar Perfil"
+            android:text="@string/editar_perfil"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -29,7 +29,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Digite seu nome"
+            android:hint="@string/digite_seu_nome"
             app:boxBackgroundColor="#2C2C2E"
             app:boxCornerRadiusBottomEnd="10dp"
             app:boxCornerRadiusBottomStart="10dp"
@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Selecione sua turma"
+            android:hint="@string/selecione_sua_turma"
             app:boxBackgroundColor="#2C2C2E"
             app:boxCornerRadiusBottomEnd="10dp"
             app:boxCornerRadiusBottomStart="10dp"
@@ -88,7 +88,8 @@
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="CANCELAR"
+                android:text="@string/cancelar"
+                android:textAllCaps="true"
                 android:textColor="#0D99FF"
                 android:textSize="12sp" />
 
@@ -97,7 +98,8 @@
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SALVAR"
+                android:text="@string/salvar"
+                android:textAllCaps="true"
                 android:textColor="#0D99FF"
                 android:textSize="12sp" />
         </LinearLayout>

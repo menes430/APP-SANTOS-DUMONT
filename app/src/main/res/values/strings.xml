@@ -228,4 +228,6 @@
     <string name="freq_faltas_restantes">Faltas restantes: %1$d</string>
     <string name="freq_total_aulas">%1$d aulas no mês</string>
 
+    <string name="digite_seu_nome">Digite seu nome</string>
+    <string name="selecione_sua_turma">Selecione sua turma</string>
 </resources>
