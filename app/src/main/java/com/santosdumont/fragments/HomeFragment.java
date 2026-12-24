@@ -494,7 +494,7 @@ public class HomeFragment extends Fragment {
         List<String> nomesTurmas = new ArrayList<>();
         for (Sala s : turmas) nomesTurmas.add(s.getNome());
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
-                requireContext(), android.R.layout.simple_dropdown_item_1line, nomesTurmas) {
+                requireContext(), R.layout.item_dropdown_turma, nomesTurmas) {
             @Override
             public android.widget.Filter getFilter() {
                 return new android.widget.Filter() {
@@ -515,6 +515,9 @@ public class HomeFragment extends Fragment {
             }
         };
         spTurma.setAdapter(adapter);
+        spTurma.setDropDownBackgroundDrawable(
+                androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_turma));
+        spTurma.setDropDownVerticalOffset(4);
         spTurma.setText(turmaAtualStr, false);
 
         // Ao focar a turma, esconde o teclado (evita teclado do nome na frente)
