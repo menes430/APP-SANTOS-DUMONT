@@ -1,5 +1,7 @@
 package com.santosdumont.adapters;
 
+import com.santosdumont.R;
+
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,7 +33,7 @@ public class SalaAdapter extends ArrayAdapter<Sala> {
     private View getCustomView(int position, View convertView, ViewGroup parent) {
         if (convertView == null) {
             convertView = LayoutInflater.from(getContext())
-                    .inflate(android.R.layout.simple_spinner_item, parent, false);
+                    .inflate(R.layout.item_spinner, parent, false);
         }
         Sala sala = getItem(position);
         TextView textView = convertView.findViewById(android.R.id.text1);

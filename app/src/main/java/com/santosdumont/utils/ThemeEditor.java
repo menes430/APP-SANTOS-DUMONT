@@ -69,8 +69,8 @@ public class ThemeEditor {
         bar.setHueSat(estado[0], estado[1]);
         bar.setBrightness(estado[2]);
 
-        ArrayAdapter<String> adp = new ArrayAdapter<>(ctx, android.R.layout.simple_spinner_item, FONTES_NOMES);
-        adp.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> adp = new ArrayAdapter<>(ctx, R.layout.item_spinner, FONTES_NOMES);
+        adp.setDropDownViewResource(R.layout.item_spinner);
         spFonte.setAdapter(adp);
 
 

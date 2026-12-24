@@ -208,16 +208,16 @@ public class HorariosFragment extends Fragment {
 
         java.util.List<String> materias = DataHelper.getTodasMaterias();
         android.widget.ArrayAdapter<String> adMat = new android.widget.ArrayAdapter<>(
-                requireContext(), android.R.layout.simple_spinner_item, materias);
-        adMat.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                requireContext(), R.layout.item_spinner, materias);
+        adMat.setDropDownViewResource(R.layout.item_spinner);
         spMateria.setAdapter(adMat);
         int posMat = materias.indexOf(aula.getDisciplina());
         if (posMat >= 0) spMateria.setSelection(posMat);
 
         java.util.List<String> profs = DataHelper.getProfessoresDaMateria(aula.getDisciplina());
         android.widget.ArrayAdapter<String> adProf = new android.widget.ArrayAdapter<>(
-                requireContext(), android.R.layout.simple_spinner_item, profs);
-        adProf.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                requireContext(), R.layout.item_spinner, profs);
+        adProf.setDropDownViewResource(R.layout.item_spinner);
         spProfessor.setAdapter(adProf);
         int posProf = profs.indexOf(aula.getProfessor());
         if (posProf >= 0) spProfessor.setSelection(posProf);
@@ -228,8 +228,8 @@ public class HorariosFragment extends Fragment {
                 String mat = (String) spMateria.getItemAtPosition(position);
                 java.util.List<String> novaLista = DataHelper.getProfessoresDaMateria(mat);
                 android.widget.ArrayAdapter<String> novoAd = new android.widget.ArrayAdapter<>(
-                        requireContext(), android.R.layout.simple_spinner_item, novaLista);
-                novoAd.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                        requireContext(), R.layout.item_spinner, novaLista);
+                novoAd.setDropDownViewResource(R.layout.item_spinner);
                 String profSel = primeiraSelMat[0] ? aula.getProfessor() : null;
                 primeiraSelMat[0] = false;
                 spProfessor.setAdapter(novoAd);

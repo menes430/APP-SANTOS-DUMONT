@@ -350,8 +350,8 @@ public class ProfessoresFragment extends Fragment {
 
                 Spinner spHora = new Spinner(requireContext());
                 String[] horas = {"7:00", "8:00", "9:00", "10:10", "11:00"};
-                ArrayAdapter<String> ad = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, horas);
-                ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                ArrayAdapter<String> ad = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, horas);
+                ad.setDropDownViewResource(R.layout.item_spinner);
                 spHora.setAdapter(ad);
                 int pos = java.util.Arrays.asList(horas).indexOf(h.horario.trim());
                 if (pos >= 0) spHora.setSelection(pos);
