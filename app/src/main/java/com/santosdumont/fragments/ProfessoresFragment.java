@@ -353,6 +353,8 @@ public class ProfessoresFragment extends Fragment {
                 ArrayAdapter<String> ad = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, horas);
                 ad.setDropDownViewResource(R.layout.item_spinner);
                 spHora.setAdapter(ad);
+                spHora.setPopupBackgroundDrawable(
+                        androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_turma));
                 int pos = java.util.Arrays.asList(horas).indexOf(h.horario.trim());
                 if (pos >= 0) spHora.setSelection(pos);
 

@@ -72,6 +72,8 @@ public class ThemeEditor {
         ArrayAdapter<String> adp = new ArrayAdapter<>(ctx, R.layout.item_spinner, FONTES_NOMES);
         adp.setDropDownViewResource(R.layout.item_spinner);
         spFonte.setAdapter(adp);
+        spFonte.setPopupBackgroundDrawable(
+                androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.bg_dropdown_turma));
 
 
         String fonteAtual = ThemePrefs.getFont(ctx);

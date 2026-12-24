@@ -211,6 +211,8 @@ public class HorariosFragment extends Fragment {
                 requireContext(), R.layout.item_spinner, materias);
         adMat.setDropDownViewResource(R.layout.item_spinner);
         spMateria.setAdapter(adMat);
+        spMateria.setPopupBackgroundDrawable(
+                androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_turma));
         int posMat = materias.indexOf(aula.getDisciplina());
         if (posMat >= 0) spMateria.setSelection(posMat);
 
@@ -219,6 +221,8 @@ public class HorariosFragment extends Fragment {
                 requireContext(), R.layout.item_spinner, profs);
         adProf.setDropDownViewResource(R.layout.item_spinner);
         spProfessor.setAdapter(adProf);
+        spProfessor.setPopupBackgroundDrawable(
+                androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_turma));
         int posProf = profs.indexOf(aula.getProfessor());
         if (posProf >= 0) spProfessor.setSelection(posProf);
 
