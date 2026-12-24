@@ -1,5 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog>
+    <versao numero="3.2.0" data="24.12.26" tipo="MINOR">
+        <descricao>Editar Perfil, spinners e ícones dos cards</descricao>
+        <novidades>
+            <item>Editar Perfil: animação de entrada (fade + slide-up), igual à tela de boas-vindas</item>
+            <item>Editar Perfil: novo layout com rolagem, campos e botões arredondados</item>
+            <item>Editar Perfil: o teclado fecha automaticamente ao selecionar a turma</item>
+            <item>Dropdowns de turma com fundo escuro, cantos arredondados e texto branco</item>
+            <item>Spinners de matéria, professor, fonte e hora com o mesmo estilo escuro</item>
+            <item>Novos ícones nos cards da Home: Trabalhos, Professores, Notas, Instagram, Horários e Calendário</item>
+            <item>Ícone do card Trabalhos trocado para multiple_users_silhouette</item>
+            <item>Diálogo "Novo Trabalho": ícones de calendário e relógio corrigidos (não ficam mais gigantes)</item>
+            <item>Modo Dev: ao sair, nome e turma anteriores são restaurados</item>
+        </novidades>
+        <melhorias>
+            <item>Listas de seleção (turma, matéria, professor, fonte e hora) agora seguem o tema escuro do app</item>
+            <item>Botões Cancelar/Salvar do Editar Perfil com o mesmo tamanho e destaque azul</item>
+            <item>Textos do Editar Perfil passaram a usar recursos de string (sem texto fixo no layout)</item>
+            <item>Changelog não exibe mais a senha do modo Dev</item>
+        </melhorias>
+        <correcoes>
+            <item>Ícone de relógio/calendário gigante no diálogo Novo Trabalho</item>
+            <item>Conflito de densidade dos ícones de calendário e relógio em aparelhos xxxhdpi</item>
+            <item>Teclado cobrindo o seletor de turma no Editar Perfil</item>
+            <item>Cor e tint dos ícones dos cards ao reciclar a lista</item>
+        </correcoes>
+    </versao>
+
     <versao numero="3.0.0" data="18.12.26" tipo="MAJOR">
         <descricao>Calendario refeito (Samsung Health), bloqueio fora do app e melhorias</descricao>
         <novidades>
