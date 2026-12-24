@@ -80,8 +80,11 @@ public class BoasVindasActivity extends AppCompatActivity {
         }
 
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line, nomesTurmas);
+                this, R.layout.item_dropdown_turma, nomesTurmas);
         spTurma.setAdapter(adapter);
+        spTurma.setDropDownBackgroundDrawable(
+                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_dropdown_turma));
+        spTurma.setDropDownVerticalOffset(4);
 
         String nomeSalvo = prefs.getString("nome_usuario", null);
         if (nomeSalvo != null) edtNome.setText(nomeSalvo);
