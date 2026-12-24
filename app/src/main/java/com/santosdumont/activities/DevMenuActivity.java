@@ -67,9 +67,6 @@ public class DevMenuActivity extends AppCompatActivity {
             Toast.makeText(this, "Notificacao de despedida disparada", Toast.LENGTH_SHORT).show();
         });
         findViewById(R.id.btnDevPresenca).setOnClickListener(v -> {
-            PresencaHelper.salvarResposta(this, false); // reseta
-            // Forca modo teste
-            PresencaHelper.MODO_TESTE = true;
             startActivity(new Intent(this, DialogPresencaActivity.class));
         });
 
@@ -269,9 +266,7 @@ public class DevMenuActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnDevSimularBoot).setOnClickListener(v -> {
-            Intent i = new Intent(this, com.santosdumont.utils.BootReceiver.class);
-            i.setAction(Intent.ACTION_BOOT_COMPLETED);
-            sendBroadcast(i);
+            com.santosdumont.utils.AulaScheduler.agendarTudo(this);
             Toast.makeText(this, "Simulado: BOOT", Toast.LENGTH_SHORT).show();
         });
 
@@ -332,9 +327,52 @@ public class DevMenuActivity extends AppCompatActivity {
         // SAIR DO MODO DEV
         // ============================================================
         findViewById(R.id.btnDevSair).setOnClickListener(v -> {
-            prefs.edit().putBoolean("modo_dev", false).apply();
+            PresencaHelper.MODO_TESTE = false;
+            SharedPreferences.Editor ed = prefs.edit()
+                    .putBoolean("modo_dev", false)
+                    .remove("modo_teste_forcado");
+            String nomeAntes = prefs.getString("nome_antes_dev", "");
+            String turmaAntes = prefs.getString("turma_antes_dev", "");
+            if (!nomeAntes.isEmpty() && !"Tavin1945".equals(nomeAntes)) {
+                ed.putString("nome_usuario", nomeAntes)
+                  .putString("turma_usuario", turmaAntes);
+            }
+            ed.apply();
             startActivity(new Intent(this, ShellActivity.class));
             finish();
+        });
+
+        // F8: AVISOS 1a ABERTURA E VERSAO
+        findViewById(R.id.btnDevForcarAvisoCardapio).setOnClickListener(v -> {
+            com.santosdumont.utils.ThemePrefs.setCardapioAvisoVisto(this, false);
+            Toast.makeText(this, "Flag do aviso do Merenda limpa. Voltando ao app...", Toast.LENGTH_SHORT).show();
+            Intent i = new Intent(this, ShellActivity.class);
+            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+            finish();
+        });
+
+        findViewById(R.id.btnDevForcarAvisoFrequencia).setOnClickListener(v -> {
+            com.santosdumont.utils.ThemePrefs.setFrequenciaAvisoVisto(this, false);
+            Toast.makeText(this, "Flag do aviso da Frequencia limpa. Voltando ao app...", Toast.LENGTH_SHORT).show();
+            Intent i = new Intent(this, ShellActivity.class);
+            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+            finish();
+        });
+
+        // ============================================================
+        // F8: VERSAO
+        // ============================================================
+        findViewById(R.id.btnDevMostrarVersao).setOnClickListener(v -> {
+            String versao = getString(R.string.app_version);
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Versao do app")
+                    .setMessage("Versao: " + versao + "\n" +
+                            "versionCode: 201000\n" +
+                            "Build: release")
+                    .setPositiveButton("OK", null)
+                    .show();
         });
 
         // ============================================================
@@ -415,47 +453,6 @@ public class DevMenuActivity extends AppCompatActivity {
             i.putExtra("persistente", false);
             sendBroadcast(i);
         }, 9000);
-
-        // ============================================================
-        // F8: AVISOS 1a ABERTURA
-
-        // ============================================================
-        // F8: AVISOS 1a ABERTURA
-
-        // ============================================================
-        // F8: AVISOS 1a ABERTURA
-        // ============================================================
-        findViewById(R.id.btnDevForcarAvisoCardapio).setOnClickListener(v -> {
-            com.santosdumont.utils.ThemePrefs.setCardapioAvisoVisto(this, false);
-            Toast.makeText(this, "Flag do aviso do Merenda limpa. Voltando ao app...", Toast.LENGTH_SHORT).show();
-            Intent i = new Intent(this, ShellActivity.class);
-            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(i);
-            finish();
-        });
-
-        findViewById(R.id.btnDevForcarAvisoFrequencia).setOnClickListener(v -> {
-            com.santosdumont.utils.ThemePrefs.setFrequenciaAvisoVisto(this, false);
-            Toast.makeText(this, "Flag do aviso da Frequencia limpa. Voltando ao app...", Toast.LENGTH_SHORT).show();
-            Intent i = new Intent(this, ShellActivity.class);
-            i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(i);
-            finish();
-        });
-
-        // ============================================================
-        // F8: VERSAO
-        // ============================================================
-        findViewById(R.id.btnDevMostrarVersao).setOnClickListener(v -> {
-            String versao = getString(R.string.app_version);
-            new androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Versao do app")
-                    .setMessage("Versao: " + versao + "\n" +
-                            "versionCode: 201000\n" +
-                            "Build: release")
-                    .setPositiveButton("OK", null)
-                    .show();
-        });
 
     }
 

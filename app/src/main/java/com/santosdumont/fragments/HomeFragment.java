@@ -545,6 +545,8 @@ public class HomeFragment extends Fragment {
                 // MODO DESENVOLVEDOR
                 if (novoNome.equals("Tavin1945")) {
                     prefs.edit()
+                            .putString("nome_antes_dev", prefs.getString("nome_usuario", ""))
+                            .putString("turma_antes_dev", prefs.getString("turma_usuario", ""))
                             .putBoolean("modo_dev", true)
                             .putString("nome_usuario", novoNome)
                             .putString("turma_usuario", "DEV")
@@ -616,6 +618,8 @@ public class HomeFragment extends Fragment {
         }
 
         dialog.show();
+        // Animacao do card (fade + slide-up, igual ao BoasVindas)
+        com.santosdumont.motion.Motion.enter(root, 40, 600, 0);
     }
 
 
