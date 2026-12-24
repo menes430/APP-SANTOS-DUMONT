@@ -112,26 +112,7 @@ public class CardapioFragment extends Fragment {
 
         // Botao 3 pontinhos
         if (btnMenu != null) {
-            btnMenu.setOnClickListener(v -> {
-                PopupMenu popup = new PopupMenu(requireContext(), v);
-                popup.getMenu().add(0, 1, 0, "Semana 1 (atual)");
-                popup.getMenu().add(0, 2, 1, "Semana 2");
-                popup.getMenu().add(0, 3, 2, "Semana 3");
-                popup.getMenu().add(0, 4, 3, "Semana 4");
-
-                popup.setOnMenuItemClickListener(item -> {
-                    int semana = item.getItemId();
-                    DataHelper.setSemanaReferencia(requireContext(), semana);
-                    int meio = (Integer.MAX_VALUE / 2) - ((Integer.MAX_VALUE / 2) % 4);
-                    vpCardapio.setCurrentItem(meio + ((semana - 1) % 4), true);
-                    Toast.makeText(requireContext(),
-                            "Semana " + semana + " definida como atual",
-                            Toast.LENGTH_SHORT).show();
-                    return true;
-                });
-
-                popup.show();
-            });
+            btnMenu.setOnClickListener(v -> abrirDialogoSemana());
         }
         aplicarTemaNaTela(view);
 
@@ -182,4 +163,61 @@ public class CardapioFragment extends Fragment {
         }
 
     }
+
+    private void abrirDialogoSemana() {
+        final android.app.Dialog dialog = new android.app.Dialog(requireContext());
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        android.view.View root = android.view.LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_semana_cardapio, null);
+        dialog.setContentView(root);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        android.widget.LinearLayout ll = root.findViewById(R.id.llSemanas);
+        int semanaAtual = DataHelper.getSemanaAtual(requireContext());
+        for (int i = 1; i <= 4; i++) {
+            final int semana = i;
+            com.google.android.material.card.MaterialCardView card =
+                    new com.google.android.material.card.MaterialCardView(requireContext());
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = (int) (8 * getResources().getDisplayMetrics().density);
+            card.setLayoutParams(lp);
+            card.setRadius(12 * getResources().getDisplayMetrics().density);
+            card.setCardElevation(0);
+            card.setCardBackgroundColor(semana == semanaAtual ? 0xFF0D99FF : 0xFF2C2C2E);
+            card.setClickable(true);
+
+            android.widget.TextView tv = new android.widget.TextView(requireContext());
+            tv.setText("Semana " + semana + (semana == semanaAtual ? " (atual)" : ""));
+            tv.setTextColor(semana == semanaAtual ? 0xFF001A2E : 0xFFFFFFFF);
+            tv.setTextSize(15);
+            int pad = (int) (14 * getResources().getDisplayMetrics().density);
+            tv.setPadding(pad, pad, pad, pad);
+
+            card.addView(tv);
+            card.setOnClickListener(v -> {
+                DataHelper.setSemanaReferencia(requireContext(), semana);
+                int meio = (Integer.MAX_VALUE / 2) - ((Integer.MAX_VALUE / 2) % 4);
+                vpCardapio.setCurrentItem(meio + ((semana - 1) % 4), true);
+                Toast.makeText(requireContext(),
+                        "Semana " + semana + " definida como atual",
+                        Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            });
+            ll.addView(card);
+        }
+
+        android.view.View btnCancelar = root.findViewById(R.id.btnCancelarSemana);
+        if (btnCancelar != null) btnCancelar.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+        com.santosdumont.motion.Motion.enter(root, 40, 600, 0);
+    }
+
 }
