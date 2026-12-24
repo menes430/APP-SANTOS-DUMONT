@@ -517,6 +517,16 @@ public class HomeFragment extends Fragment {
         spTurma.setAdapter(adapter);
         spTurma.setText(turmaAtualStr, false);
 
+        // Ao focar a turma, esconde o teclado (evita teclado do nome na frente)
+        spTurma.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager)
+                        requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+            }
+        });
+
         final android.app.Dialog dialog = new android.app.Dialog(requireContext());
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         dialog.setContentView(root);
