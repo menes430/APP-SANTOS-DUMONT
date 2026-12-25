@@ -527,6 +527,14 @@ public class FrequenciaFragment extends Fragment {
 
     private void adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
         if (container == null) return;
+        android.view.ViewGroup alvo = container;
+        if (container instanceof androidx.core.widget.NestedScrollView || container instanceof android.widget.ScrollView) {
+            if (container.getChildCount() > 0 && container.getChildAt(0) instanceof android.view.ViewGroup) {
+                alvo = (android.view.ViewGroup) container.getChildAt(0);
+            } else {
+                return;
+            }
+        }
         com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(requireContext());
         b.setText(textoRes);
         b.setAllCaps(false);
@@ -538,6 +546,6 @@ public class FrequenciaFragment extends Fragment {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         b.setLayoutParams(lp);
         b.setOnClickListener(v -> abrirSeduc(urlRes));
-        container.addView(b);
+        alvo.addView(b);
     }
 }
