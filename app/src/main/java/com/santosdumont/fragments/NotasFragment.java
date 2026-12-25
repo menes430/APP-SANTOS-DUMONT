@@ -45,6 +45,7 @@ public class NotasFragment extends Fragment {
 
         prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         llMaterias = view.findViewById(R.id.llMaterias);
+        adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_notas, R.string.seduc_url_notas);
         tvMaiorMateria = view.findViewById(R.id.tvMaiorMateria);
         tvMaiorNota = view.findViewById(R.id.tvMaiorNota);
         tvPiorMateria = view.findViewById(R.id.tvPiorMateria);
@@ -337,5 +338,37 @@ public class NotasFragment extends Fragment {
             ((com.google.android.material.card.MaterialCardView) cardPior)
                     .setCardBackgroundColor(t.getError());
         }
+    }
+
+    private void abrirSeduc(int urlRes) {
+        android.net.Uri uri = android.net.Uri.parse(getString(urlRes));
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.seduc_como_acessar)
+                .setMessage(R.string.seduc_orientacao)
+                .setPositiveButton(R.string.seduc_abrir_site, (d, w) -> {
+                    try {
+                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+                    } catch (Exception e) {
+                        android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(R.string.seduc_fechar, null)
+                .show();
+    }
+
+    private void adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
+        if (container == null) return;
+        com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(requireContext());
+        b.setText(textoRes);
+        b.setAllCaps(false);
+        b.setCornerRadius(24);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF0D99FF));
+        b.setTextColor(0xFFFFFFFF);
+        android.view.ViewGroup.LayoutParams lp = new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(v -> abrirSeduc(urlRes));
+        container.addView(b);
     }
 }

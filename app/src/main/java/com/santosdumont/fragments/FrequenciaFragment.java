@@ -51,6 +51,7 @@ public class FrequenciaFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         prefs = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
+        adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_frequencia, R.string.seduc_url_frequencia);
 
         // AVISO 1a ABERTURA DA FREQUENCIA
         if (!prefs.getBoolean("aviso_frequencia_visto", false)) {
@@ -507,4 +508,36 @@ public class FrequenciaFragment extends Fragment {
         }
     }
 
+
+    private void abrirSeduc(int urlRes) {
+        android.net.Uri uri = android.net.Uri.parse(getString(urlRes));
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.seduc_como_acessar)
+                .setMessage(R.string.seduc_orientacao)
+                .setPositiveButton(R.string.seduc_abrir_site, (d, w) -> {
+                    try {
+                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+                    } catch (Exception e) {
+                        android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(R.string.seduc_fechar, null)
+                .show();
+    }
+
+    private void adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
+        if (container == null) return;
+        com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(requireContext());
+        b.setText(textoRes);
+        b.setAllCaps(false);
+        b.setCornerRadius(24);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF0D99FF));
+        b.setTextColor(0xFFFFFFFF);
+        android.view.ViewGroup.LayoutParams lp = new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(v -> abrirSeduc(urlRes));
+        container.addView(b);
+    }
 }
