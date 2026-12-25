@@ -359,23 +359,26 @@ public class NotasFragment extends Fragment {
             }
             return;
         }
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.seduc_como_acessar)
-                .setMessage(androidx.core.text.HtmlCompat.fromHtml(getString(R.string.seduc_orientacao_html), androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY))
-                .setPositiveButton(R.string.seduc_abrir_site, (d, w) -> {
-                    requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                            .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
-                    try {
-                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
-                    } catch (Exception e) {
-                        android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(R.string.seduc_fechar, (d, w) -> {
-                    requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                            .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
-                })
-                .show();
+        android.view.View v = android.view.LayoutInflater.from(requireContext()).inflate(R.layout.dialog_sigeduc_tutorial, null);
+        androidx.appcompat.app.AlertDialog dlg = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setView(v)
+                .create();
+        v.findViewById(R.id.btnSigeducAbrir).setOnClickListener(x -> {
+            requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                    .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+            } catch (Exception e) {
+                android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            dlg.dismiss();
+        });
+        v.findViewById(R.id.btnSigeducFechar).setOnClickListener(x -> {
+            requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                    .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
+            dlg.dismiss();
+        });
+        dlg.show();
     }
 
     private com.google.android.material.button.MaterialButton adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
