@@ -45,7 +45,14 @@ public class NotasFragment extends Fragment {
 
         prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         llMaterias = view.findViewById(R.id.llMaterias);
-        adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_notas, R.string.seduc_url_notas);
+        android.view.View tituloMaterias = view.findViewById(R.id.txtTituloMaterias);
+        com.google.android.material.button.MaterialButton btnSeduc = adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_notas, R.string.seduc_url_notas);
+        if (btnSeduc != null && tituloMaterias != null && btnSeduc.getParent() instanceof android.view.ViewGroup) {
+            android.view.ViewGroup pai = (android.view.ViewGroup) btnSeduc.getParent();
+            pai.removeView(btnSeduc);
+            int idx = pai.indexOfChild(tituloMaterias);
+            if (idx >= 0) pai.addView(btnSeduc, idx);
+        }
         tvMaiorMateria = view.findViewById(R.id.tvMaiorMateria);
         tvMaiorNota = view.findViewById(R.id.tvMaiorNota);
         tvPiorMateria = view.findViewById(R.id.tvPiorMateria);
@@ -371,14 +378,14 @@ public class NotasFragment extends Fragment {
                 .show();
     }
 
-    private void adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
-        if (container == null) return;
+    private com.google.android.material.button.MaterialButton adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
+        if (container == null) return null;
         android.view.ViewGroup alvo = container;
         if (container instanceof androidx.core.widget.NestedScrollView || container instanceof android.widget.ScrollView) {
             if (container.getChildCount() > 0 && container.getChildAt(0) instanceof android.view.ViewGroup) {
                 alvo = (android.view.ViewGroup) container.getChildAt(0);
             } else {
-                return;
+                return null;
             }
         }
         com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(requireContext());
@@ -393,5 +400,6 @@ public class NotasFragment extends Fragment {
         b.setLayoutParams(lp);
         b.setOnClickListener(v -> abrirSeduc(urlRes));
         alvo.addView(b);
+        return b;
     }
 }
