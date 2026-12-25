@@ -51,14 +51,7 @@ public class FrequenciaFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         prefs = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
-        android.view.View cardE10 = view.findViewById(R.id.cardEscola10);
-        com.google.android.material.button.MaterialButton btnSeduc = adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_frequencia, R.string.seduc_url_frequencia);
-        if (btnSeduc != null && cardE10 != null && btnSeduc.getParent() instanceof android.view.ViewGroup) {
-            android.view.ViewGroup pai = (android.view.ViewGroup) btnSeduc.getParent();
-            pai.removeView(btnSeduc);
-            int idx = pai.indexOfChild(cardE10);
-            if (idx >= 0) pai.addView(btnSeduc, idx + 1);
-        }
+
 
         // AVISO 1a ABERTURA DA FREQUENCIA
         if (!prefs.getBoolean("aviso_frequencia_visto", false)) {
@@ -234,6 +227,7 @@ public class FrequenciaFragment extends Fragment {
 
             adicionarCardAula(a, dia);
         }
+        adicionarBotaoSeduc(llAulasDia, R.string.seduc_botao_frequencia, R.string.seduc_url_frequencia);
     }
 
     private void adicionarCardAula(final Aula a, final int dia) {
