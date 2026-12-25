@@ -51,7 +51,14 @@ public class FrequenciaFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         prefs = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
-        adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_frequencia, R.string.seduc_url_frequencia);
+        android.view.View cardE10 = view.findViewById(R.id.cardEscola10);
+        com.google.android.material.button.MaterialButton btnSeduc = adicionarBotaoSeduc((android.view.ViewGroup) view, R.string.seduc_botao_frequencia, R.string.seduc_url_frequencia);
+        if (btnSeduc != null && cardE10 != null && btnSeduc.getParent() instanceof android.view.ViewGroup) {
+            android.view.ViewGroup pai = (android.view.ViewGroup) btnSeduc.getParent();
+            pai.removeView(btnSeduc);
+            int idx = pai.indexOfChild(cardE10);
+            if (idx >= 0) pai.addView(btnSeduc, idx + 1);
+        }
 
         // AVISO 1a ABERTURA DA FREQUENCIA
         if (!prefs.getBoolean("aviso_frequencia_visto", false)) {
@@ -511,28 +518,43 @@ public class FrequenciaFragment extends Fragment {
 
     private void abrirSeduc(int urlRes) {
         android.net.Uri uri = android.net.Uri.parse(getString(urlRes));
+        boolean visto = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                .getBoolean("sigeduc_tutorial_visto", false);
+        if (visto) {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+            } catch (Exception e) {
+                android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.seduc_como_acessar)
                 .setMessage(R.string.seduc_orientacao)
                 .setPositiveButton(R.string.seduc_abrir_site, (d, w) -> {
+                    requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
                     try {
                         startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
                     } catch (Exception e) {
                         android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton(R.string.seduc_fechar, null)
+                .setNegativeButton(R.string.seduc_fechar, (d, w) -> {
+                    requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
+                })
                 .show();
     }
 
-    private void adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
-        if (container == null) return;
+    private com.google.android.material.button.MaterialButton adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
+        if (container == null) return null;
         android.view.ViewGroup alvo = container;
         if (container instanceof androidx.core.widget.NestedScrollView || container instanceof android.widget.ScrollView) {
             if (container.getChildCount() > 0 && container.getChildAt(0) instanceof android.view.ViewGroup) {
                 alvo = (android.view.ViewGroup) container.getChildAt(0);
             } else {
-                return;
+                return null;
             }
         }
         com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(requireContext());
@@ -547,5 +569,6 @@ public class FrequenciaFragment extends Fragment {
         b.setLayoutParams(lp);
         b.setOnClickListener(v -> abrirSeduc(urlRes));
         alvo.addView(b);
+        return b;
     }
 }

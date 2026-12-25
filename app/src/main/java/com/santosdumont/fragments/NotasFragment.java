@@ -342,17 +342,32 @@ public class NotasFragment extends Fragment {
 
     private void abrirSeduc(int urlRes) {
         android.net.Uri uri = android.net.Uri.parse(getString(urlRes));
+        boolean visto = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                .getBoolean("sigeduc_tutorial_visto", false);
+        if (visto) {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+            } catch (Exception e) {
+                android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.seduc_como_acessar)
                 .setMessage(R.string.seduc_orientacao)
                 .setPositiveButton(R.string.seduc_abrir_site, (d, w) -> {
+                    requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
                     try {
                         startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
                     } catch (Exception e) {
                         android.widget.Toast.makeText(requireContext(), "Nao foi possivel abrir o site.", android.widget.Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton(R.string.seduc_fechar, null)
+                .setNegativeButton(R.string.seduc_fechar, (d, w) -> {
+                    requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
+                })
                 .show();
     }
 
