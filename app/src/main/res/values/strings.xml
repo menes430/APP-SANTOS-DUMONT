@@ -235,7 +235,7 @@
     <string name="seduc_como_acessar">Como acessar o SIGEduc</string>
     <string name="seduc_abrir_site">Abrir site</string>
     <string name="seduc_fechar">Fechar</string>
-    <string name="seduc_orientacao">1. LOGIN\nInforme CPF (somente n&#250;meros), senha e data de nascimento (DDMMAAAA; ex.: 22092009).\n\n2. BOLETIM E FREQU&#202;NCIA\nNo site, selecione sua s&#233;rie atual e acesse &quot;Di&#225;rio de Classe&quot;. L&#225; est&#227;o o boletim e a frequ&#234;ncia.</string>
+    <string name="seduc_orientacao_html"><b>1. LOGIN</b><br/>Informe CPF (somente n&#250;meros), senha e data de nascimento (DDMMAAAA; ex.: 22092009).<br/><br/><b>2. BOLETIM E FREQU&#202;NCIA</b><br/>No site, selecione sua s&#233;rie atual e acesse &quot;Di&#225;rio de Classe&quot;. L&#225; est&#227;o o boletim e a frequ&#234;ncia.</string>
     <string name="seduc_botao_notas">Acessar SIGEduc - Notas</string>
     <string name="seduc_botao_frequencia">Acessar SIGEduc - Frequencia</string>
 </resources>

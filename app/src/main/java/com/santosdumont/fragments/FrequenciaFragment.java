@@ -524,7 +524,7 @@ public class FrequenciaFragment extends Fragment {
         }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.seduc_como_acessar)
-                .setMessage(R.string.seduc_orientacao)
+                .setMessage(androidx.core.text.HtmlCompat.fromHtml(getString(R.string.seduc_orientacao_html), androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY))
                 .setPositiveButton(R.string.seduc_abrir_site, (d, w) -> {
                     requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
                             .edit().putBoolean("sigeduc_tutorial_visto", true).apply();
