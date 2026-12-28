@@ -674,7 +674,7 @@ public class FrequenciaFragment extends Fragment {
         });
         gridAnos.setAlpha(0f);
         gridAnos.setTranslationY(24f);
-        gridAnos.animate().alpha(1f).translationY(0f).setDuration(400).start();
+        gridAnos.animate().alpha(1f).translationY(0f).setDuration(500).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         for (int i = 0; i < 12; i++) {
             final int ano = inicio + i;
             android.widget.TextView tv = new android.widget.TextView(requireContext());
@@ -768,7 +768,7 @@ public class FrequenciaFragment extends Fragment {
             btnAnt.setOnClickListener(view -> {
                 anoAtual--;
                 animarSetaAno(btnAnt);
-                gridMeses.animate().alpha(0f).translationX(30f).setDuration(120)
+                gridMeses.animate().alpha(0f).translationX(30f).setDuration(250).setInterpolator(new android.view.animation.AccelerateInterpolator())
                         .withEndAction(() -> abrirGradeMesesNo(dialog)).start();
             });
         }
@@ -776,7 +776,7 @@ public class FrequenciaFragment extends Fragment {
             btnProx.setOnClickListener(view -> {
                 anoAtual++;
                 animarSetaAno(btnProx);
-                gridMeses.animate().alpha(0f).translationX(-30f).setDuration(120)
+                gridMeses.animate().alpha(0f).translationX(-30f).setDuration(250).setInterpolator(new android.view.animation.AccelerateInterpolator())
                         .withEndAction(() -> abrirGradeMesesNo(dialog)).start();
             });
         }
