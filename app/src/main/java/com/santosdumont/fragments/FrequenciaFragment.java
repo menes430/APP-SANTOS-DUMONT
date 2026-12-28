@@ -117,7 +117,7 @@ public class FrequenciaFragment extends Fragment {
     }
 
     private void desenharCalendario() {
-        tvMes.setText(MESES[mesAtual] + " " + anoAtual);
+        tvMes.setText(MESES[mesAtual].toLowerCase(java.util.Locale.ROOT) + " " + anoAtual);
         grid.removeAllViews();
 
         Calendar cal = Calendar.getInstance();
@@ -127,75 +127,64 @@ public class FrequenciaFragment extends Fragment {
 
         for (int i = 0; i < primeiroDia; i++) grid.addView(new TextView(requireContext()), params());
 
-        int hojeDia = -1;
-        Calendar hoje = Calendar.getInstance();
-        if (hoje.get(Calendar.YEAR) == anoAtual && hoje.get(Calendar.MONTH) == mesAtual) {
-            hojeDia = hoje.get(Calendar.DAY_OF_MONTH);
-        }
-
         for (int dia = 1; dia <= diasNoMes; dia++) {
-            final int d = dia;
-            TextView tv = new TextView(requireContext());
-            tv.setText(String.valueOf(dia));
-            tv.setGravity(android.view.Gravity.CENTER);
-            tv.setTextSize(14);
-            tv.setPadding(0, 0, 0, 0);
+            LinearLayout container = new LinearLayout(requireContext());
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setGravity(Gravity.CENTER);
+            container.setPadding(4, 4, 4, 4);
 
             Calendar diaCal = Calendar.getInstance();
             diaCal.set(anoAtual, mesAtual, dia);
             int diaSemana = diaCal.get(Calendar.DAY_OF_WEEK);
-            String chaveDia = anoAtual + "-" + mesAtual + "-" + dia;
-            String status = prefs.getString("freq_dia_" + chaveDia, null);
             String feriado = com.santosdumont.utils.FeriadosHelper.getFeriado(anoAtual, mesAtual, dia);
 
-            boolean selecionado = (dia == diaSelecionado);
-            boolean fimDeSemana = (diaSemana == Calendar.SATURDAY || diaSemana == Calendar.SUNDAY);
-            boolean ehHoje = (dia == hojeDia);
+            if (feriado != null) {
+                container.setBackgroundColor(0xFF1B3A2A);
+            } else if (diaSemana == Calendar.SATURDAY || diaSemana == Calendar.SUNDAY) {
+                container.setBackgroundColor(0xFF1E2A2A);
+            } else {
+                container.setBackgroundColor(0xFF1E2A2A);
+            }
 
-            android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
-            if (selecionado) {
-                gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+            TextView tv = new TextView(requireContext());
+            tv.setText(String.valueOf(dia));
+            tv.setGravity(Gravity.CENTER);
+            tv.setTextSize(15);
+            tv.setTypeface(null, Typeface.BOLD);
+
+            if (feriado != null) {
+                tv.setTextColor(0xFF4ADE80);
+            } else if (diaSemana == Calendar.SATURDAY || diaSemana == Calendar.SUNDAY) {
+                tv.setTextColor(0xFFFF6B6B);
+            } else {
+                tv.setTextColor(0xFFFFFFFF);
+            }
+            container.addView(tv);
+
+            if (feriado != null) {
+                View barra = new View(requireContext());
+                barra.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 4));
+                barra.setBackgroundColor(0xFF4ADE80);
+                container.addView(barra);
+            }
+
+            if (dia == diaSelecionado) {
+                android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
                 gd.setColor(0xFF0D99FF);
                 gd.setCornerRadius(8 * getResources().getDisplayMetrics().density);
-                tv.setTextColor(0xFFFFFFFF);
-            } else if (feriado != null) {
-                gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                gd.setColor(0xFF1F6B3A);
-                tv.setTextColor(0xFFFFFFFF);
-            } else if (fimDeSemana) {
-                gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                gd.setColor(0x00000000);
-                tv.setTextColor(0xFFF87171);
-            } else if ("falta".equals(status)) {
-                gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                gd.setColor(0x33F87171);
-                tv.setTextColor(0xFFFFFFFF);
-            } else if ("presente".equals(status)) {
-                gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                gd.setColor(0x334ADE80);
-                tv.setTextColor(0xFFFFFFFF);
-            } else {
-                gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                gd.setColor(0x00000000);
-                tv.setTextColor(0xFFAAB5B2);
+                container.setBackground(gd);
             }
 
-            if (ehHoje && !selecionado) {
-                gd.setStroke((int) (1.5f * getResources().getDisplayMetrics().density), 0xFF0D99FF);
-            }
-
-            tv.setBackground(gd);
-            if (feriado != null && !selecionado) {
-                tv.setTextColor(0xFFFFFFFF);
-            }
-
-            tv.setOnClickListener(v -> {
+            final int d = dia;
+            container.setOnClickListener(v -> {
                 diaSelecionado = d;
                 desenharCalendario();
-                carregarAulasDoDia(diaSelecionado);
+                carregarAulasDoDia(d);
+                atualizarPercentuais();
             });
 
-            grid.addView(tv, params());
+            grid.addView(container, params());
         }
     }
 
