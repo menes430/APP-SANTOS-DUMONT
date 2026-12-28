@@ -73,7 +73,17 @@ public class FrequenciaFragment extends Fragment {
         mesAtual = cal.get(Calendar.MONTH);
         diaSelecionado = cal.get(Calendar.DAY_OF_MONTH);
 
-        tvMes.setOnClickListener(v -> mudarMes(+1));
+        tvMes.setOnClickListener(v -> {
+            com.santosdumont.motion.Motion.pop(v, 1.1f, 200);
+            abrirGradeMeses();
+        });
+        android.view.View btnPesquisar = view.findViewById(R.id.btnPesquisarFrequencia);
+        if (btnPesquisar != null) {
+            btnPesquisar.setOnClickListener(v -> {
+                com.santosdumont.motion.Motion.pop(v, 1.1f, 200);
+                abrirPesquisa();
+            });
+        }
 
         configurarAccordionPercentuais(view);
 
@@ -81,12 +91,12 @@ public class FrequenciaFragment extends Fragment {
         android.view.View btnProx = view.findViewById(R.id.btnMesProximo);
         if (btnAnt != null) {
             btnAnt.setOnClickListener(new android.view.View.OnClickListener() {
-                @Override public void onClick(android.view.View x) { mudarMes(-1); }
+                @Override public void onClick(android.view.View x) { irParaMes(-1); }
             });
         }
         if (btnProx != null) {
             btnProx.setOnClickListener(new android.view.View.OnClickListener() {
-                @Override public void onClick(android.view.View x) { mudarMes(+1); }
+                @Override public void onClick(android.view.View x) { irParaMes(+1); }
             });
         }
 
@@ -98,20 +108,28 @@ public class FrequenciaFragment extends Fragment {
 
     }
 
-    private void mudarMes(int delta) {
-        mesAtual += delta;
-        if (mesAtual > 11) {
-            mesAtual = 0;
-            anoAtual++;
-        } else if (mesAtual < 0) {
-            mesAtual = 11;
-            anoAtual--;
+    private void irParaMes(int delta) {
+        if (delta < 0) {
+            if (mesAtual > 0) mesAtual--;
+            else { mesAtual = 11; anoAtual--; }
+        } else {
+            if (mesAtual < 11) mesAtual++;
+            else { mesAtual = 0; anoAtual++; }
         }
-        Calendar c = Calendar.getInstance();
-        c.set(anoAtual, mesAtual, 1);
-        int maxDia = c.getActualMaximum(Calendar.DAY_OF_MONTH);
-        if (diaSelecionado > maxDia) diaSelecionado = maxDia;
-        desenharCalendario();
+        float dp = getResources().getDisplayMetrics().density;
+        float desloc = 60 * dp;
+        float saida = (delta >= 0) ? -desloc : desloc;
+        float entrada = -saida;
+        grid.animate()
+                .alpha(0f)
+                .translationX(saida)
+                .setDuration(150)
+                .withEndAction(() -> {
+                    desenharCalendario();
+                    grid.setTranslationX(entrada);
+                    grid.animate().alpha(1f).translationX(0f).setDuration(200).start();
+                })
+                .start();
         carregarAulasDoDia(diaSelecionado);
         atualizarPercentuais();
     }
@@ -575,4 +593,146 @@ public class FrequenciaFragment extends Fragment {
         alvo.addView(b);
         return b;
     }
+    private void abrirGradeMeses() {
+        android.app.Dialog dialog = new android.app.Dialog(requireContext(), android.R.style.Theme_Translucent_NoTitleBar);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        android.view.View v = getLayoutInflater().inflate(R.layout.dialog_grade_meses, null);
+        dialog.setContentView(v);
+        android.widget.TextView tvAno = v.findViewById(R.id.tv_ano_meses);
+        android.widget.GridLayout gridMeses = v.findViewById(R.id.grid_meses);
+        tvAno.setText(anoAtual + " \u25BC");
+        for (int i = 0; i < 12; i++) {
+            final int mesIndex = i;
+            android.widget.TextView tv = new android.widget.TextView(requireContext());
+            tv.setText(MESES[mesIndex]);
+            tv.setGravity(android.view.Gravity.CENTER);
+            tv.setTextSize(14);
+            tv.setTextColor(mesIndex == mesAtual ? 0xFFFFFFFF : 0xFFAAB5B2);
+            android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+            gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            gd.setColor(mesIndex == mesAtual ? 0xFF0D99FF : 0xFF3A3A3A);
+            tv.setBackground(gd);
+
+            android.widget.GridLayout.LayoutParams p = new android.widget.GridLayout.LayoutParams();
+            p.width = (int) (64 * getResources().getDisplayMetrics().density);
+            p.height = (int) (64 * getResources().getDisplayMetrics().density);
+            p.columnSpec = android.widget.GridLayout.spec(mesIndex % 4, 1f);
+            p.rowSpec = android.widget.GridLayout.spec(mesIndex / 4);
+            p.setMargins(8, 8, 8, 8);
+            tv.setLayoutParams(p);
+
+            tv.setOnClickListener(view -> {
+                int delta = mesIndex - mesAtual;
+                mesAtual = mesIndex;
+                dialog.dismiss();
+                float dp = getResources().getDisplayMetrics().density;
+                float desloc = 60 * dp;
+                float saida = (delta >= 0) ? -desloc : desloc;
+                float entrada = -saida;
+                grid.animate().alpha(0f).translationX(saida).setDuration(150)
+                        .withEndAction(() -> {
+                            desenharCalendario();
+                            carregarAulasDoDia(diaSelecionado);
+                            atualizarPercentuais();
+                            grid.setTranslationX(entrada);
+                            grid.animate().alpha(1f).translationX(0f).setDuration(200).start();
+                        }).start();
+            });
+            gridMeses.addView(tv);
+        }
+        tvAno.setOnClickListener(view -> {
+            abrirGradeAnosNo(dialog);
+        });
+        dialog.show();
+    }
+
+    private void abrirGradeAnosNo(android.app.Dialog dialog) {
+        android.view.View v = getLayoutInflater().inflate(R.layout.dialog_grade_anos, null);
+        dialog.setContentView(v);
+        android.widget.TextView tvRange = v.findViewById(R.id.tv_ano_anos);
+        android.widget.GridLayout gridAnos = v.findViewById(R.id.grid_anos);
+        int inicio = anoAtual - 1;
+        int fim = anoAtual + 10;
+        tvRange.setText(inicio + " - " + fim + " \u25B2");
+        for (int i = 0; i < 12; i++) {
+            final int ano = inicio + i;
+            android.widget.TextView tv = new android.widget.TextView(requireContext());
+            tv.setText(String.valueOf(ano));
+            tv.setGravity(android.view.Gravity.CENTER);
+            tv.setTextSize(14);
+            tv.setTextColor(ano == anoAtual ? 0xFFFFFFFF : 0xFFAAB5B2);
+            android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+            gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            gd.setColor(ano == anoAtual ? 0xFF0D99FF : 0xFF3A3A3A);
+            tv.setBackground(gd);
+
+            android.widget.GridLayout.LayoutParams p = new android.widget.GridLayout.LayoutParams();
+            p.width = (int) (64 * getResources().getDisplayMetrics().density);
+            p.height = (int) (64 * getResources().getDisplayMetrics().density);
+            p.columnSpec = android.widget.GridLayout.spec(i % 4, 1f);
+            p.rowSpec = android.widget.GridLayout.spec(i / 4);
+            p.setMargins(8, 8, 8, 8);
+            tv.setLayoutParams(p);
+
+            tv.setOnClickListener(view -> {
+                anoAtual = ano;
+                dialog.dismiss();
+                desenharCalendario();
+                carregarAulasDoDia(diaSelecionado);
+                atualizarPercentuais();
+            });
+            gridAnos.addView(tv);
+        }
+    }
+
+    private void abrirPesquisa() {
+        android.view.View v = getLayoutInflater().inflate(R.layout.dialog_pesquisa, null);
+        final android.widget.EditText edtBusca = v.findViewById(R.id.edtBusca);
+        final TextView tvResultado = v.findViewById(R.id.tvResultado);
+        View btnFechar = v.findViewById(R.id.btnFecharPesquisa);
+
+        final java.util.List<String> todos = new java.util.ArrayList<>();
+        for (int ano = anoAtual; ano <= anoAtual + 1; ano++) {
+            for (int mes = 0; mes < 12; mes++) {
+                for (int dia = 1; dia <= 31; dia++) {
+                    String f = com.santosdumont.utils.FeriadosHelper.getFeriado(ano, mes, dia);
+                    if (f != null) todos.add(dia + "/" + (mes + 1) + "/" + ano + " - " + f);
+                }
+            }
+        }
+        for (com.santosdumont.models.TrabalhoModel trab : com.santosdumont.utils.TrabalhoStorage.listar(requireContext())) {
+            todos.add(trab.data + " - " + trab.nome);
+        }
+
+        final Runnable atualizar = () -> {
+            String q = edtBusca.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+            StringBuilder sb = new StringBuilder();
+            int count = 0;
+            for (String item : todos) {
+                if (q.isEmpty() || item.toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                    sb.append("\u2022 ").append(item).append("\n");
+                    count++;
+                    if (count >= 20) break;
+                }
+            }
+            tvResultado.setText(count == 0 ? "Nenhum resultado." : sb.toString());
+        };
+        edtBusca.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { atualizar.run(); }
+            @Override public void afterTextChanged(android.text.Editable s) {}
+        });
+        atualizar.run();
+
+        final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(requireContext())
+                .setView(v).setCancelable(true).create();
+        if (btnFechar != null) btnFechar.setOnClickListener(x -> dialog.dismiss());
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+    }
+
+
 }
