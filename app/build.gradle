@@ -24,8 +24,8 @@ android {
         applicationId "com.santosdumont"
         minSdk 24
         targetSdk 34
-        versionCode 302000
-        versionName "3.2.0"
+        versionCode 305000
+        versionName "3.5.0"
     }
 
     signingConfigs {

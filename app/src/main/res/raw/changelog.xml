@@ -1,5 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog>
+    <versao numero="3.5.0" data="28.12.26" tipo="MINOR">
+        <descricao>Atualizacao mais segura, modo preto e branco, Sobre o app e melhorias de calendario</descricao>
+        <novidades>
+            <item>Verificacao de atualizacao mais robusta: compara versao com sufixos, salva cache so quando a resposta e valida, checa permissao de instalacao e baixa em pasta privada do app</item>
+            <item>Verificacao diaria de atualizacao so roda em dia letivo (fim de semana, feriado e recesso nao notificam)</item>
+            <item>Modo preto e branco no editor de aparencia: paleta neutra e icones sem cor, inclusive os coloridos</item>
+            <item>Novo layout de configuracao do app no menu de perfil e no editor de aparencia</item>
+            <item>Novo dialogo Sobre o Santos Dumont com funcoes, versao, comunidade e creditos</item>
+            <item>Sobre o app acessivel pelo menu de perfil e pelo item Creditos da Home</item>
+            <item>Formularios de bug e ideia no GitHub, com campos opcionais</item>
+            <item>Calendario e Frequencia: grade de anos volta para meses, ano escolhido abre os meses, setas laterais mudam o ano e transicao suave entre meses e anos</item>
+            <item>Frequencia recebeu a barra do Calendario: setas, mes clicavel, lupa e pesquisa</item>
+            <item>Dialogo de selecionar mes/ano fecha ao tocar fora</item>
+            <item>Dia selecionado no calendario e na frequencia em quadrado, sem cantos arredondados</item>
+            <item>Icone do card Trabalhos atualizado para freelancer e sombra/degrade nos icones dos cards</item>
+            <item>Tutorial do SIGEduc reorganizado (1.1 a 1.4) e rolavel, com dialog unico em Notas e Frequencia</item>
+            <item>Notificacao de presenca bloqueada em feriado, recesso e fim de semana; resposta nao marca o dia inteiro como falta e bloqueia novas notificacoes</item>
+        </novidades>
+        <melhorias>
+            <item>Calendario: titulo no topo da tela</item>
+            <item>Transicao de meses/anos mais lenta e igual nos dois sentidos</item>
+            <item>Setas do calendario animadas ao mudar o ano</item>
+            <item>Mensagens e textos do Sobre e do README organizados para a comunidade escolar</item>
+        </melhorias>
+        <correcoes>
+            <item>Calendario: clicar em xxxx-xxxx voltava para o mesmo ano; agora volta para meses e permite escolher o ano</item>
+            <item>Icones de calendario e relogio gigantes no dialogo Novo Trabalho</item>
+            <item>Teclado cobrindo o seletor de turma no Editar Perfil</item>
+        </correcoes>
+    </versao>
+
     <versao numero="3.2.0" data="24.12.26" tipo="MINOR">
         <descricao>Editar Perfil, spinners e ícones dos cards</descricao>
         <novidades>
