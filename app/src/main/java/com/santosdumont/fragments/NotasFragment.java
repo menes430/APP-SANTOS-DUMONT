@@ -379,6 +379,17 @@ public class NotasFragment extends Fragment {
             dlg.dismiss();
         });
         dlg.show();
+        if (dlg.getWindow() != null) {
+            android.view.Window w = dlg.getWindow();
+            android.view.WindowManager.LayoutParams lp = w.getAttributes();
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL;
+            lp.y = (int) (24 * getResources().getDisplayMetrics().density);
+            lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+            w.setAttributes(lp);
+            w.setLayout(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    (int) (getResources().getDisplayMetrics().heightPixels * 0.82));
+        }
     }
 
     private com.google.android.material.button.MaterialButton adicionarBotaoSeduc(android.view.ViewGroup container, int textoRes, int urlRes) {
