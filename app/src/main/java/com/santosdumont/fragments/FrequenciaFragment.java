@@ -767,15 +767,17 @@ public class FrequenciaFragment extends Fragment {
         if (btnAnt != null) {
             btnAnt.setOnClickListener(view -> {
                 anoAtual--;
-                animarSetaAno(tvAno);
-                abrirGradeMesesNo(dialog);
+                animarSetaAno(btnAnt);
+                gridMeses.animate().alpha(0f).translationX(30f).setDuration(120)
+                        .withEndAction(() -> abrirGradeMesesNo(dialog)).start();
             });
         }
         if (btnProx != null) {
             btnProx.setOnClickListener(view -> {
                 anoAtual++;
-                animarSetaAno(tvAno);
-                abrirGradeMesesNo(dialog);
+                animarSetaAno(btnProx);
+                gridMeses.animate().alpha(0f).translationX(-30f).setDuration(120)
+                        .withEndAction(() -> abrirGradeMesesNo(dialog)).start();
             });
         }
 
@@ -812,7 +814,7 @@ public class FrequenciaFragment extends Fragment {
     }
 
 
-    private void animarSetaAno(android.widget.TextView tv) {
+    private void animarSetaAno(android.view.View tv) {
         if (tv == null) return;
         tv.animate()
                 .scaleY(0.6f)
