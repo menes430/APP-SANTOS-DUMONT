@@ -593,6 +593,8 @@ public class FrequenciaFragment extends Fragment {
         alvo.addView(b);
         return b;
     }
+    private int anoAntesGradeAnosFreq = -1;
+
     private void abrirGradeMeses() {
         android.app.Dialog dialog = new android.app.Dialog(requireContext(), android.R.style.Theme_Translucent_NoTitleBar);
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
@@ -651,9 +653,18 @@ public class FrequenciaFragment extends Fragment {
         dialog.setContentView(v);
         android.widget.TextView tvRange = v.findViewById(R.id.tv_ano_anos);
         android.widget.GridLayout gridAnos = v.findViewById(R.id.grid_anos);
+        android.view.View btnAnt = v.findViewById(R.id.btnDialogAnterior);
+        android.view.View btnProx = v.findViewById(R.id.btnDialogProximo);
+        if (btnAnt != null) btnAnt.setVisibility(android.view.View.GONE);
+        if (btnProx != null) btnProx.setVisibility(android.view.View.GONE);
+        anoAntesGradeAnosFreq = anoAtual;
         int inicio = anoAtual - 1;
         int fim = anoAtual + 10;
         tvRange.setText(inicio + " - " + fim + " \u25B2");
+        tvRange.setOnClickListener(view -> {
+            anoAtual = anoAntesGradeAnosFreq;
+            abrirGradeMesesNo(dialog);
+        });
         for (int i = 0; i < 12; i++) {
             final int ano = inicio + i;
             android.widget.TextView tv = new android.widget.TextView(requireContext());
@@ -676,10 +687,7 @@ public class FrequenciaFragment extends Fragment {
 
             tv.setOnClickListener(view -> {
                 anoAtual = ano;
-                dialog.dismiss();
-                desenharCalendario();
-                carregarAulasDoDia(diaSelecionado);
-                atualizarPercentuais();
+                abrirGradeMesesNo(dialog);
             });
             gridAnos.addView(tv);
         }
@@ -734,5 +742,48 @@ public class FrequenciaFragment extends Fragment {
         }
     }
 
+
+
+    private void abrirGradeMesesNo(android.app.Dialog dialog) {
+        android.view.View v = getLayoutInflater().inflate(R.layout.dialog_grade_meses, null);
+        dialog.setContentView(v);
+        android.widget.TextView tvAno = v.findViewById(R.id.tv_ano_meses);
+        android.widget.GridLayout gridMeses = v.findViewById(R.id.grid_meses);
+        android.view.View btnAnt = v.findViewById(R.id.btnDialogAnterior);
+        android.view.View btnProx = v.findViewById(R.id.btnDialogProximo);
+        if (btnAnt != null) btnAnt.setVisibility(android.view.View.VISIBLE);
+        if (btnProx != null) btnProx.setVisibility(android.view.View.VISIBLE);
+        tvAno.setText(anoAtual + " \u25BC");
+        for (int i = 0; i < 12; i++) {
+            final int mesIndex = i;
+            android.widget.TextView tv = new android.widget.TextView(requireContext());
+            tv.setText(MESES[mesIndex]);
+            tv.setGravity(android.view.Gravity.CENTER);
+            tv.setTextSize(14);
+            tv.setTextColor(mesIndex == mesAtual ? 0xFFFFFFFF : 0xFFAAB5B2);
+            android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+            gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            gd.setColor(mesIndex == mesAtual ? 0xFF0D99FF : 0xFF3A3A3A);
+            tv.setBackground(gd);
+
+            android.widget.GridLayout.LayoutParams p2 = new android.widget.GridLayout.LayoutParams();
+            p2.width = (int) (64 * getResources().getDisplayMetrics().density);
+            p2.height = (int) (64 * getResources().getDisplayMetrics().density);
+            p2.columnSpec = android.widget.GridLayout.spec(mesIndex % 4, 1f);
+            p2.rowSpec = android.widget.GridLayout.spec(mesIndex / 4);
+            p2.setMargins(8, 8, 8, 8);
+            tv.setLayoutParams(p2);
+
+            tv.setOnClickListener(view -> {
+                mesAtual = mesIndex;
+                dialog.dismiss();
+                desenharCalendario();
+                carregarAulasDoDia(diaSelecionado);
+                atualizarPercentuais();
+            });
+            gridMeses.addView(tv);
+        }
+        tvAno.setOnClickListener(view -> abrirGradeAnosNo(dialog));
+    }
 
 }
