@@ -811,6 +811,8 @@ public class FrequenciaFragment extends Fragment {
             gridMeses.addView(tv);
         }
         tvAno.setOnClickListener(view -> abrirGradeAnosNo(dialog));
+        dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(true);
     }
 
 
