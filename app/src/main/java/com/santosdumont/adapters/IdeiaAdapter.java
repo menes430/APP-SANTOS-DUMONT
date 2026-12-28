@@ -40,6 +40,12 @@ public class IdeiaAdapter extends RecyclerView.Adapter<IdeiaAdapter.IdeiaViewHol
         h.txtDescricao.setText(item.getDescricao());
 
         h.itemView.setOnClickListener(v -> {
+            if ("Créditos".equals(item.getTitulo())) {
+                if (context instanceof android.app.Activity) {
+                    com.santosdumont.utils.SobreAppDialog.mostrar((android.app.Activity) context);
+                }
+                return;
+            }
             String msg = "Em breve: " + item.getTitulo() + "\n" + item.getDescricao();
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
         });

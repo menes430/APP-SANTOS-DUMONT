@@ -273,6 +273,14 @@ public class ShellActivity extends AppCompatActivity {
             }
         });
         // Verificar atualizacoes
+        View menuSobre = menuView.findViewById(R.id.menuSobreApp);
+        if (menuSobre != null) {
+            menuSobre.setOnClickListener(v -> {
+                popupPerfil.dismiss();
+                com.santosdumont.utils.SobreAppDialog.mostrar(this);
+            });
+        }
+
         menuView.findViewById(R.id.menuVerificarAtualizacoes).setOnClickListener(v -> {
             com.santosdumont.utils.UpdateChecker.verificarForcado(this);
             android.widget.Toast.makeText(this, "Verificando atualizações...", android.widget.Toast.LENGTH_SHORT).show();

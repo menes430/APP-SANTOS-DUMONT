@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por ajudar a melhorar o app. Preencha as informações abaixo.
+        Obrigado por ajudar a melhorar o app. Preencha o que souber; os campos são opcionais.
   - type: input
     id: versao
     attributes:
@@ -14,7 +14,7 @@ body:
       description: Aparece em Configurações/Sobre ou na tela de atualização.
       placeholder: "Ex.: 3.2.0"
     validations:
-      required: true
+      required: false
   - type: input
     id: aparelho
     attributes:
@@ -41,7 +41,7 @@ body:
         - Notificações
         - Outra
     validations:
-      required: true
+      required: false
   - type: textarea
     id: passos
     attributes:
@@ -49,19 +49,19 @@ body:
       description: O que você fez antes do erro?
       placeholder: "1. Abri... 2. Toquei... 3. O app..."
     validations:
-      required: true
+      required: false
   - type: textarea
     id: esperado
     attributes:
       label: O que deveria acontecer
     validations:
-      required: true
+      required: false
   - type: textarea
     id: aconteceu
     attributes:
       label: O que aconteceu
     validations:
-      required: true
+      required: false
   - type: textarea
     id: anexos
     attributes:
