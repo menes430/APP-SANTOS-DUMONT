@@ -49,7 +49,9 @@ public class NotificationReceiver extends BroadcastReceiver {
         }
         if ("NAO_FOI_ESCOLA".equals(action)) {
             PresencaHelper.salvarResposta(context, true);
-            PresencaHelper.marcarFaltaNasRestantes(context, context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getString("turma_usuario", "1A MAT"));
+            PresencaHelper.marcarFaltaDoDiaInteiro(context,
+                    context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            .getString("turma_usuario", "1A MAT"));
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             nm.cancel(intent.getIntExtra("notifId", 0));
             return;

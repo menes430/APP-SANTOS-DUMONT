@@ -40,6 +40,7 @@ public class AulaAlarmReceiver extends BroadcastReceiver {
                     break;
 
                 case AulaScheduler.ACTION_NOTIFICAR_PRESENCA:
+                    if (!PresencaHelper.podeNotificarPresenca(context)) break;
                     String disc = intent.getStringExtra("disciplina");
                     String prof = intent.getStringExtra("professor");
                     String horario = intent.getStringExtra("horario");
@@ -52,7 +53,7 @@ public class AulaAlarmReceiver extends BroadcastReceiver {
                     break;
 
                 case AulaScheduler.ACTION_NOTIFICAR_ESCOLA:
-                    if (!PresencaHelper.jaRespondeuHoje(context)) {
+                    if (PresencaHelper.podeNotificarPresenca(context)) {
                         NotificationHelper.enviarNotificacaoEscola(context);
                     }
                     break;

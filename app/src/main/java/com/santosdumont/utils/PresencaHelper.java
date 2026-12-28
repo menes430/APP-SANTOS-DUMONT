@@ -28,8 +28,22 @@ public class PresencaHelper {
      */
     public static boolean hojeTemAula() {
         if (MODO_TESTE) return true;
-        int dow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);
-        return dow >= Calendar.MONDAY && dow <= Calendar.FRIDAY;
+        Calendar c = Calendar.getInstance();
+        int dow = c.get(Calendar.DAY_OF_WEEK);
+        if (dow < Calendar.MONDAY || dow > Calendar.FRIDAY) return false;
+        int ano = c.get(Calendar.YEAR);
+        int mes = c.get(Calendar.MONTH);
+        int dia = c.get(Calendar.DAY_OF_MONTH);
+        if (FeriadosHelper.getFeriado(ano, mes, dia) != null) return false;
+        if (FeriadosHelper.isRecesso(ano, mes, dia)) return false;
+        return true;
+    }
+
+    public static boolean podeNotificarPresenca(Context ctx) {
+        if (!hojeTemAula()) return false;
+        if (jaRespondeuHoje(ctx)) return false;
+        if (faltouHoje(ctx)) return false;
+        return true;
     }
 
     /**
@@ -84,6 +98,27 @@ public class PresencaHelper {
      * Marca falta nas aulas APOS o horario atual.
      * Se estiver fora do horario escolar (antes de comecar), marca todas.
      */
+    public static void marcarFaltaDoDiaInteiro(Context ctx, String turma) {
+        SharedPreferences prefs = ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
+        String diaSemana = getDiaSemana();
+        List<Aula> aulas = DataHelper.getHorarios(ctx, turma, diaSemana);
+        if (aulas == null || aulas.isEmpty()) return;
+
+        Calendar cal = Calendar.getInstance();
+        String chaveBase = "freq_" + cal.get(Calendar.YEAR) + "-"
+                + cal.get(Calendar.MONTH) + "-" + cal.get(Calendar.DAY_OF_MONTH);
+
+        for (Aula aula : aulas) {
+            String horario = aula.getHorario();
+            if (horario == null || horario.isEmpty()) continue;
+            if (aula.getDisciplina() != null &&
+                    (aula.getDisciplina().equals("INTERVALO") ||
+                     aula.getDisciplina().equals("SAIDA"))) continue;
+            prefs.edit().putString(chaveBase + "_" + horario, "falta").apply();
+        }
+        prefs.edit().putBoolean(PREF_FALTOU_DIA + dataHoje(), true).apply();
+    }
+
     public static void marcarFaltaNasRestantes(Context ctx, String turma) {
         SharedPreferences prefs = ctx.getSharedPreferences("app_prefs", Context.MODE_PRIVATE);
 

@@ -25,6 +25,11 @@ public class FeriadosHelper {
         // Estaduais (AL)
         FIXOS.put("09-16", "Emancipação de AL");
         FIXOS.put("06-24", "São João");
+        FIXOS.put("06-29", "São Pedro");
+        FIXOS.put("07-13", "Emancipação de Rio Largo");
+        FIXOS.put("11-20", "Consciência Negra");
+        FIXOS.put("11-30", "Dia Estadual do Evangélico");
+        FIXOS.put("12-08", "Nossa Senhora da Conceição");
         // Municipais (Maceió)
         FIXOS.put("12-05", "N. S. dos Prazeres");
     }
@@ -40,7 +45,10 @@ public class FeriadosHelper {
         MOVEIS.put(2026, m2026);
         // 2027
         Map<String, String> m2027 = new HashMap<>();
+        m2027.put("02-08", "Carnaval (ponto facultativo)");
         m2027.put("02-09", "Carnaval");
+        m2027.put("02-10", "Cinzas");
+        m2027.put("03-25", "Quinta-feira Santa");
         m2027.put("03-26", "Sexta-feira Santa");
         m2027.put("05-27", "Corpus Christi");
         MOVEIS.put(2027, m2027);
@@ -55,6 +63,17 @@ public class FeriadosHelper {
     /**
      * Retorna o nome do feriado para a data, ou null se não for feriado.
      */
+    // Recesso escolar 2027: 21/06 a 05/07
+    public static boolean isRecesso(int ano, int mes, int dia) {
+        if (ano == 2027 && mes == 5) { // junho (0-index)
+            return dia >= 21 && dia <= 30;
+        }
+        if (ano == 2027 && mes == 6) { // julho
+            return dia >= 1 && dia <= 5;
+        }
+        return false;
+    }
+
     public static String getFeriado(int ano, int mes, int dia) {
         String chave = String.format(java.util.Locale.ROOT, "%02d-%02d", mes + 1, dia);
         // Verifica os móveis primeiro (podem sobrescrever)

@@ -225,8 +225,15 @@ public class AulaScheduler {
         for (int tentativa = 0; tentativa < 7 && achados < 2; tentativa++) {
             int dow = alvo.get(Calendar.DAY_OF_WEEK);
             if (dow != Calendar.SATURDAY && dow != Calendar.SUNDAY) {
-                agendarPresencaDoDia(ctx, am, turma, alvo);
-                achados++;
+                int ano = alvo.get(Calendar.YEAR);
+                int mes = alvo.get(Calendar.MONTH);
+                int dia = alvo.get(Calendar.DAY_OF_MONTH);
+                boolean feriado = FeriadosHelper.getFeriado(ano, mes, dia) != null;
+                boolean recesso = FeriadosHelper.isRecesso(ano, mes, dia);
+                if (!feriado && !recesso) {
+                    agendarPresencaDoDia(ctx, am, turma, alvo);
+                    achados++;
+                }
             }
             alvo.add(Calendar.DAY_OF_MONTH, 1);
         }
