@@ -210,7 +210,7 @@ public class CalendarioFragment extends Fragment {
             if (dia == diaSelecionado) {
                 android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
                 gd.setColor(0xFF0D99FF);
-                gd.setCornerRadius(8 * getResources().getDisplayMetrics().density);
+                gd.setCornerRadius(0f);
                 container.setBackground(gd);
             }
 
