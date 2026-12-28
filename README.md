@@ -1,12 +1,46 @@
-ISSO TUDO, É SÓ BACKUP DO PROJETO, O APK ESTÁ EM:  
-https://github.com/menes430/APP-SANTOS-DUMONT/releases/latest
+# Santos Dumont — App Escolar
 
-OU DECENDO MAIS ABAIXO TEM "LANÇAMENTOS", ONDE TEM TODOS AS VERSÕES DO APP.
+Aplicativo Android da escola **Santos Dumont**. Reúne horários, notas, trabalhos, merenda, frequência, calendário, professores e avisos em um só lugar.
 
-TENHAM BOM PROVEITO DO APP.
+## Download
 
-CASO QUALQUER IDEIA OU MELHORA PARA O APP FALE COMIGO. 
+A versão mais recente está em:
 
-AGRADEÇO.
+**https://github.com/menes430/APP-SANTOS-DUMONT/releases/latest**
 
-ASS: GUSTAVO
+Também é possível ver todas as versões em **Lançamentos / Releases**.
+
+## Comunidade
+
+- **Encontrou um bug?** Use [Relatar bug](../../issues/new?template=bug_report.yml).
+- **Tem uma ideia ou melhoria?** Use [Enviar ideia](../../issues/new?template=ideia.yml).
+- As informações e novidades aparecem primeiro aqui no repositório.
+
+## O que tem no app
+
+- Horários por dia e edição de aula
+- Notas por bimestre
+- Trabalhos com data, hora, descrição e foto
+- Merenda/cardápio por semana
+- Frequência com calendário
+- Calendário com feriados e trabalhos
+- Professores e horários
+- Notificações de aula, presença, trabalhos e atualização
+- Tema personalizável, incluindo modo preto e branco
+- Modo desenvolvedor para testes
+
+## Versão atual
+
+- Versão: **3.2.0**
+- Android mínimo: **7.0 (API 24)**
+- Linguagem: **Java**
+- Pacote: `com.santosdumont`
+
+## Créditos
+
+Desenvolvido para a comunidade escolar **Santos Dumont**.
+Idealização e manutenção: **Gustavo**.
+
+## Licença e uso
+
+Projeto escolar. O código fica disponível como backup e referência. Para usar partes do projeto, dê os créditos.

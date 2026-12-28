@@ -1,0 +1,71 @@
+name: Relatar bug
+description: Informe um erro ou problema no app
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a melhorar o app. Preencha as informações abaixo.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do app
+      description: Aparece em Configurações/Sobre ou na tela de atualização.
+      placeholder: "Ex.: 3.2.0"
+    validations:
+      required: true
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e Android
+      description: Modelo do celular e versão do Android.
+      placeholder: "Ex.: Samsung A54, Android 14"
+    validations:
+      required: false
+  - type: dropdown
+    id: tela
+    attributes:
+      label: Tela/função
+      options:
+        - Início
+        - Horários
+        - Notas
+        - Trabalhos
+        - Merenda
+        - Frequência
+        - Calendário
+        - Professores
+        - Perfil/Configurações
+        - Atualização
+        - Notificações
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: O que você fez antes do erro?
+      placeholder: "1. Abri... 2. Toquei... 3. O app..."
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: anexos
+    attributes:
+      label: Prints ou vídeo
+      description: Arraste imagens ou vídeos aqui, se tiver.
+    validations:
+      required: false

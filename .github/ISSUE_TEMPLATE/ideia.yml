@@ -1,0 +1,58 @@
+name: Enviar ideia
+description: Sugira uma melhoria ou nova função para o app
+title: "[IDEIA] "
+labels: ["ideia"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por contribuir. Descreva sua ideia da forma mais clara possível.
+  - type: input
+    id: titulo
+    attributes:
+      label: Resumo da ideia
+      placeholder: "Ex.: Adicionar aviso de prova no calendário"
+    validations:
+      required: true
+  - type: dropdown
+    id: tela
+    attributes:
+      label: Tela/função relacionada
+      options:
+        - Início
+        - Horários
+        - Notas
+        - Trabalhos
+        - Merenda
+        - Frequência
+        - Calendário
+        - Professores
+        - Perfil/Configurações
+        - Notificações
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: Explique a ideia e como ela ajudaria na rotina escolar.
+    validations:
+      required: true
+  - type: textarea
+    id: beneficio
+    attributes:
+      label: Benefício
+      placeholder: "Por que isso é útil?"
+    validations:
+      required: false
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options:
+        - Baixa
+        - Média
+        - Alta
+    validations:
+      required: false
