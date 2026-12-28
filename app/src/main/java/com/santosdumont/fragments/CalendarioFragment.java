@@ -390,9 +390,15 @@ public class CalendarioFragment extends Fragment {
         tvRange.setOnClickListener(view -> {
             com.santosdumont.motion.Motion.pop(view, 1.1f, 200);
             animarSetaAno(tvRange);
+            v.animate().alpha(0f).translationY(-24f).setDuration(120)
+                    .withEndAction(() -> {
             anoAtual = anoAntesGradeAnos;
-            abrirGradeMesesNo(dialog);
+                abrirGradeMesesNo(dialog);
+            }).start();
         });
+        grid.setAlpha(0f);
+        grid.setTranslationY(24f);
+        grid.animate().alpha(1f).translationY(0f).setDuration(220).start();
         for (int i = 0; i < 12; i++) {
             final int ano = inicio + i;
             android.widget.TextView tv = new android.widget.TextView(requireContext());
