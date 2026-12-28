@@ -82,7 +82,7 @@ public class UpdateChecker {
 
             @Override
             protected void onPostExecute(String[] r) {
-                prefs.edit().putLong(PREF_ULTIMA_VERIF, System.currentTimeMillis()).apply();
+                if (r != null) prefs.edit().putLong(PREF_ULTIMA_VERIF, System.currentTimeMillis()).apply();
                 if (r == null || activity.isFinishing()) return;
                 String versaoAtual = getVersaoAtual(ctx);
                 if (compararVersao(r[0], versaoAtual) > 0) {
@@ -101,15 +101,33 @@ public class UpdateChecker {
     }
 
     private static int compararVersao(String v1, String v2) {
-        String[] a = v1.split("\\.");
-        String[] b = v2.split("\\.");
+        String aNorm = normalizarVersao(v1);
+        String bNorm = normalizarVersao(v2);
+        String[] a = aNorm.split("[.-]");
+        String[] b = bNorm.split("[.-]");
         int n = Math.max(a.length, b.length);
         for (int i = 0; i < n; i++) {
-            int x = i < a.length ? parseIntSafe(a[i]) : 0;
-            int y = i < b.length ? parseIntSafe(b[i]) : 0;
-            if (x != y) return x - y;
+            String xa = i < a.length ? a[i] : "0";
+            String xb = i < b.length ? b[i] : "0";
+            boolean xaNum = xa.matches("\\d+");
+            boolean xbNum = xb.matches("\\d+");
+            if (xaNum && xbNum) {
+                int x = parseIntSafe(xa);
+                int y = parseIntSafe(xb);
+                if (x != y) return x - y;
+            } else {
+                int c = xa.compareToIgnoreCase(xb);
+                if (c != 0) return c;
+            }
         }
         return 0;
+    }
+
+    private static String normalizarVersao(String v) {
+        if (v == null) return "0";
+        String r = v.trim();
+        if (r.startsWith("v") || r.startsWith("V")) r = r.substring(1);
+        return r;
     }
 
     private static int parseIntSafe(String s) {
@@ -131,14 +149,13 @@ public class UpdateChecker {
             }
 
             String nomeArquivo = "SantosDumont_" + (versao == null ? "update" : versao) + ".apk";
-            // Salva em Downloads (publico, sem permissao) via DownloadManager
-            java.io.File dirDown = android.os.Environment.getExternalStoragePublicDirectory(
-                    android.os.Environment.DIRECTORY_DOWNLOADS);
-            if (!dirDown.exists()) dirDown.mkdirs();
-            java.io.File destinoFile = new java.io.File(dirDown, nomeArquivo);
-            // Apaga APKs antigos (SantosDumont_*.apk) em Downloads
+            // Salva em external files dir (nao precisa de permissao em Android 10+)
+            java.io.File destinoFile = new java.io.File(activity.getExternalFilesDir(
+                    android.os.Environment.DIRECTORY_DOWNLOADS), nomeArquivo);
             try {
-                java.io.File[] antigos = dirDown.listFiles((dir, name) -> name.startsWith("SantosDumont_") && name.endsWith(".apk"));
+                if (destinoFile.getParentFile() != null) destinoFile.getParentFile().mkdirs();
+                java.io.File[] antigos = destinoFile.getParentFile().listFiles(
+                        (dir, name) -> name.startsWith("SantosDumont_") && name.endsWith(".apk"));
                 if (antigos != null) {
                     for (java.io.File f : antigos) {
                         if (!f.getName().equals(nomeArquivo)) f.delete();
@@ -202,6 +219,18 @@ public class UpdateChecker {
     private static void instalarApk(android.app.Activity activity, java.io.File apk) {
         try {
             if (!apk.exists()) return;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                if (!activity.getPackageManager().canRequestPackageInstalls()) {
+                    android.content.Intent perm = new android.content.Intent(
+                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            android.net.Uri.parse("package:" + activity.getPackageName()));
+                    activity.startActivity(perm);
+                    android.widget.Toast.makeText(activity,
+                            "Permita instalar apps desconhecidos para atualizar.",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
             android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
             android.net.Uri uri;
             uri = androidx.core.content.FileProvider.getUriForFile(
@@ -223,14 +252,15 @@ public class UpdateChecker {
             prefs.edit().remove("update_ultima_verificacao").apply();
         } catch (Exception ignored) {}
 
+        if (activity == null || activity.isFinishing()) return;
         new android.os.AsyncTask<Void, Void, String[]>() {
             @Override protected String[] doInBackground(Void... voids) {
                 try {
                     java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(
                             "https://api.github.com/repos/menes430/APP-SANTOS-DUMONT/releases/latest").openConnection();
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
-                    conn.setConnectTimeout(4000);
-                    conn.setReadTimeout(4000);
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
                     java.io.BufferedReader br = null;
                     StringBuilder sb = new StringBuilder();
                     try {
@@ -319,13 +349,18 @@ public class UpdateChecker {
             }
             @Override protected void onPostExecute(String[] r) {
                 if (r == null) return;
+                android.content.SharedPreferences prefs = ctx.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE);
+                prefs.edit().putLong(PREF_ULTIMA_VERIF, System.currentTimeMillis()).apply();
                 String versaoAtual;
                 try {
                     versaoAtual = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
                 } catch (Exception e) { versaoAtual = "0.0.0"; }
                 if (compararVersao(r[0], versaoAtual) > 0) {
-                    // Notifica o usuario
-                    NotificationHelper.enviarNotificacaoUpdate(ctx, r[0]);
+                    String jaNotificada = prefs.getString("update_versao_notificada", "");
+                    if (!r[0].equals(jaNotificada)) {
+                        NotificationHelper.enviarNotificacaoUpdate(ctx, r[0]);
+                        prefs.edit().putString("update_versao_notificada", r[0]).apply();
+                    }
                 }
             }
         }.execute();

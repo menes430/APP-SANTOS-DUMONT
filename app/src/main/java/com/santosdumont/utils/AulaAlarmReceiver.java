@@ -60,9 +60,9 @@ public class AulaAlarmReceiver extends BroadcastReceiver {
 
                 case AulaScheduler.ACTION_VERIFICAR_UPDATE:
                     try {
-                        android.app.Activity dummy = null;
-                        // Verifica atualizacao sem Activity (so notifica se houver)
-                        UpdateChecker.verificarSemActivity(context);
+                        if (PresencaHelper.hojeTemAula()) {
+                            UpdateChecker.verificarSemActivity(context);
+                        }
                     } catch (Exception ignored) {}
                     break;
 
