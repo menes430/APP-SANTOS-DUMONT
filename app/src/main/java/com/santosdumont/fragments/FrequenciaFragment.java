@@ -643,6 +643,8 @@ public class FrequenciaFragment extends Fragment {
             gridMeses.addView(tv);
         }
         tvAno.setOnClickListener(view -> {
+            com.santosdumont.motion.Motion.pop(view, 1.1f, 200);
+            animarSetaAno(tvAno);
             abrirGradeAnosNo(dialog);
         });
         dialog.show();
@@ -662,6 +664,8 @@ public class FrequenciaFragment extends Fragment {
         int fim = anoAtual + 10;
         tvRange.setText(inicio + " - " + fim + " \u25B2");
         tvRange.setOnClickListener(view -> {
+            com.santosdumont.motion.Motion.pop(view, 1.1f, 200);
+            animarSetaAno(tvRange);
             anoAtual = anoAntesGradeAnosFreq;
             abrirGradeMesesNo(dialog);
         });
@@ -754,6 +758,21 @@ public class FrequenciaFragment extends Fragment {
         if (btnAnt != null) btnAnt.setVisibility(android.view.View.VISIBLE);
         if (btnProx != null) btnProx.setVisibility(android.view.View.VISIBLE);
         tvAno.setText(anoAtual + " \u25BC");
+        if (btnAnt != null) {
+            btnAnt.setOnClickListener(view -> {
+                anoAtual--;
+                animarSetaAno(tvAno);
+                abrirGradeMesesNo(dialog);
+            });
+        }
+        if (btnProx != null) {
+            btnProx.setOnClickListener(view -> {
+                anoAtual++;
+                animarSetaAno(tvAno);
+                abrirGradeMesesNo(dialog);
+            });
+        }
+
         for (int i = 0; i < 12; i++) {
             final int mesIndex = i;
             android.widget.TextView tv = new android.widget.TextView(requireContext());
@@ -784,6 +803,16 @@ public class FrequenciaFragment extends Fragment {
             gridMeses.addView(tv);
         }
         tvAno.setOnClickListener(view -> abrirGradeAnosNo(dialog));
+    }
+
+
+    private void animarSetaAno(android.widget.TextView tv) {
+        if (tv == null) return;
+        tv.animate()
+                .rotationBy(180f)
+                .setDuration(200)
+                .withEndAction(() -> tv.setRotation(0f))
+                .start();
     }
 
 }
