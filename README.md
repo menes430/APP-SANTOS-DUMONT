@@ -4,7 +4,7 @@ Aplicativo Android da escola **Santos Dumont**. Reúne horários, notas, trabalh
 
 ## Download
 
-A versão mais recente está em:
+A versão mais recente (**3.5.0 Beta**) está em:
 
 **https://github.com/menes430/APP-SANTOS-DUMONT/releases/latest**
 
@@ -31,7 +31,7 @@ Também é possível ver todas as versões em **Lançamentos / Releases**.
 
 ## Versão atual
 
-- Versão: **3.2.0**
+- Versão: **3.5.0 Beta**
 - Android mínimo: **7.0 (API 24)**
 - Linguagem: **Java**
 - Pacote: `com.santosdumont`
