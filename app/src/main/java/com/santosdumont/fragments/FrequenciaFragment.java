@@ -674,7 +674,7 @@ public class FrequenciaFragment extends Fragment {
         });
         gridAnos.setAlpha(0f);
         gridAnos.setTranslationY(24f);
-        gridAnos.animate().alpha(1f).translationY(0f).setDuration(220).start();
+        gridAnos.animate().alpha(1f).translationY(0f).setDuration(400).start();
         for (int i = 0; i < 12; i++) {
             final int ano = inicio + i;
             android.widget.TextView tv = new android.widget.TextView(requireContext());
@@ -815,9 +815,14 @@ public class FrequenciaFragment extends Fragment {
     private void animarSetaAno(android.widget.TextView tv) {
         if (tv == null) return;
         tv.animate()
-                .rotationBy(180f)
-                .setDuration(200)
-                .withEndAction(() -> tv.setRotation(0f))
+                .scaleY(0.6f)
+                .alpha(0.5f)
+                .setDuration(150)
+                .withEndAction(() -> tv.animate()
+                        .scaleY(1f)
+                        .alpha(1f)
+                        .setDuration(200)
+                        .start())
                 .start();
     }
 
