@@ -54,6 +54,15 @@ public class CardHomeAdapter extends RecyclerView.Adapter<CardHomeAdapter.VH> {
                 c.getIcone(), "drawable", ctx.getPackageName());
         if (resId != 0) h.img.setImageResource(resId);
 
+        // Sombra/degrade suave atras do icone
+        android.graphics.drawable.GradientDrawable bgIcone = new android.graphics.drawable.GradientDrawable();
+        bgIcone.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bgIcone.setColors(new int[]{0x33FFFFFF, 0x00000000});
+        bgIcone.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        bgIcone.setGradientRadius(48f);
+        h.img.setBackground(bgIcone);
+        h.img.setElevation(4f);
+
         // Instagram: mantem a cor original (sem tint)
         // Os outros: tint branco (visivel no card escuro)
         if ("instagram".equals(c.getIcone())) {

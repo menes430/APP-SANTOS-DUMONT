@@ -376,7 +376,7 @@ public class HomeFragment extends Fragment {
         // Monta a lista de cards
         ArrayList<CardHomeModel> cards = new ArrayList<>();
         cards.add(new CardHomeModel("trabalhos", "Trabalhos", "N\u00e3o esque\u00e7a seus trabalhos escolares",
-                0xFF167B55, 0xFFFFFFFF, "multiple_users_silhouette"));
+                0xFF167B55, 0xFFFFFFFF, "freelancer"));
         cards.add(new CardHomeModel("horarios", "Hor\u00e1rios", "Confira suas aulas",
                 0xFF3167D9, 0xFFFFFFFF, "clock"));
         cards.add(new CardHomeModel("cardapio", "Merenda", "Veja a refei\u00e7\u00e3o",
