@@ -63,6 +63,10 @@ public class ThemeEditor {
         if (cbCorMorta != null) {
             cbCorMorta.setChecked(ThemePrefs.isCorMorta(ctx));
         }
+        final android.widget.CheckBox cbModoPB = root.findViewById(R.id.cbModoPB);
+        if (cbModoPB != null) {
+            cbModoPB.setChecked(ThemePrefs.isModoPretoBranco(ctx));
+        }
         square.setHue(estado[0]);
         square.setSat(estado[1]);
         square.setBrilho(estado[2]);
@@ -98,7 +102,8 @@ public class ThemeEditor {
             bg.setCornerRadius(12);
             viewCorAtual.setBackground(bg);
 
-            ColorTheme t = new ColorTheme(estado[0], estado[1], estado[2], com.santosdumont.utils.ThemePrefs.isLightTheme(ctx), false, !cbCorMorta.isChecked());
+            boolean pb = cbModoPB != null && cbModoPB.isChecked();
+            ColorTheme t = new ColorTheme(estado[0], estado[1], estado[2], com.santosdumont.utils.ThemePrefs.isLightTheme(ctx), false, !cbCorMorta.isChecked(), pb);
             cardPreview.setCardBackgroundColor(t.getSurface());
             llPreview.setBackgroundColor(t.getSurface());
             txtPreviewTitulo.setTextColor(t.getTextPrimary());
@@ -107,6 +112,9 @@ public class ThemeEditor {
 
         if (cbCorMorta != null) {
             cbCorMorta.setOnCheckedChangeListener((v, checked) -> syncUI.run());
+        }
+        if (cbModoPB != null) {
+            cbModoPB.setOnCheckedChangeListener((v, checked) -> syncUI.run());
         }
 
         square.setOnHueChangeListener(h -> { estado[0] = (int) h; syncUI.run(); });
@@ -222,6 +230,7 @@ public class ThemeEditor {
                 int idx = spFonte.getSelectedItemPosition();
                 if (idx >= 0 && idx < FONTES_VALORES.length) ThemePrefs.setFont(ctx, FONTES_VALORES[idx]);
                 if (cbCorMorta != null) ThemePrefs.setCorMorta(ctx, cbCorMorta.isChecked());
+                if (cbModoPB != null) ThemePrefs.setModoPretoBranco(ctx, cbModoPB.isChecked());
                 if (callback != null) callback.onAplicar();
                 dialog.dismiss();
             });

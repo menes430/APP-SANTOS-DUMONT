@@ -21,6 +21,7 @@ public class ThemePrefs {
     private static final String KEY_USE_COLOR_SQUARE = "theme_use_color_square";
     private static final String KEY_USE_CAROUSEL = "theme_use_carousel";
     private static final String KEY_BARRA_TEMA = "theme_barra_tema";
+    private static final String KEY_MODO_PB = "theme_modo_pb";
     private static final String KEY_CARDAPIO_AVISO_VISTO = "cardapio_aviso_visto";
     private static final String KEY_FREQUENCIA_AVISO_VISTO = "frequencia_aviso_visto";
     private static final String FONT_DEFAULT = "roboto";
@@ -132,7 +133,8 @@ public class ThemePrefs {
                 getLight(ctx),
                 isLightTheme(ctx),
                 isPadrao(ctx),
-                isFundoLiteral(ctx)
+                isFundoLiteral(ctx),
+                isModoPretoBranco(ctx)
         );
     }
 
@@ -168,9 +170,18 @@ public class ThemePrefs {
                 .remove(KEY_FONT)
                 .remove(KEY_USE_COLOR_SQUARE)
                 .remove(KEY_USE_CAROUSEL)
+                .remove(KEY_MODO_PB)
                 .apply();
     }
 
+
+    public static boolean isModoPretoBranco(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_MODO_PB, false);
+    }
+
+    public static void setModoPretoBranco(Context ctx, boolean ativo) {
+        prefs(ctx).edit().putBoolean(KEY_MODO_PB, ativo).apply();
+    }
 
     public static boolean isBarraTema(Context ctx) {
         return prefs(ctx).getBoolean(KEY_BARRA_TEMA, false);

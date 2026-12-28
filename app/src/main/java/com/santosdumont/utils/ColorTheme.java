@@ -15,18 +15,24 @@ public class ColorTheme {
     private final boolean isLightTheme;
     private final boolean isPadrao;
     private final boolean isFundoLiteral;
+    private final boolean modoPretoBranco;
 
     public ColorTheme(int hue, int sat, int light, boolean isLightTheme, boolean isPadrao) {
         this(hue, sat, light, isLightTheme, isPadrao, false);
     }
 
     public ColorTheme(int hue, int sat, int light, boolean isLightTheme, boolean isPadrao, boolean isFundoLiteral) {
+        this(hue, sat, light, isLightTheme, isPadrao, isFundoLiteral, false);
+    }
+
+    public ColorTheme(int hue, int sat, int light, boolean isLightTheme, boolean isPadrao, boolean isFundoLiteral, boolean modoPretoBranco) {
         this.hue = ((hue % 360) + 360) % 360;
         this.sat = Math.max(0, Math.min(100, sat));
         this.light = Math.max(0, Math.min(100, light));
         this.isLightTheme = isLightTheme;
         this.isPadrao = isPadrao;
         this.isFundoLiteral = isFundoLiteral;
+        this.modoPretoBranco = modoPretoBranco;
     }
 
     // ============================================================
@@ -34,7 +40,7 @@ public class ColorTheme {
     // ============================================================
 
     public int getPrimary() {
-        // Usa o "light" do usuario como base, com ajuste pequeno pelo isLightTheme
+        if (modoPretoBranco) return isLightTheme ? 0xFF111111 : 0xFFFFFFFF;
         int base = isLightTheme ? (light + 5) : light;
         return hslToRgb(hue, sat, Math.max(10, Math.min(90, base)));
     }
@@ -45,6 +51,7 @@ public class ColorTheme {
     }
 
     public int getBackground() {
+        if (modoPretoBranco) return isLightTheme ? 0xFFFFFFFF : 0xFF000000;
         // M11: fundo literal (cor selecionada sem clarear/escurecer)
         if (isFundoLiteral) {
             return hslToRgb(hue, sat, light);
@@ -60,6 +67,7 @@ public class ColorTheme {
     }
 
     public int getSurface() {
+        if (modoPretoBranco) return isLightTheme ? 0xFFF2F2F2 : 0xFF111111;
         if (isFundoLiteral) {
             int l = Math.max(0, Math.min(100, light + 5));
             return hslToRgb(hue, sat, l);
@@ -74,6 +82,7 @@ public class ColorTheme {
     }
 
     public int getSurfaceAlt() {
+        if (modoPretoBranco) return isLightTheme ? 0xFFE6E6E6 : 0xFF1A1A1A;
         if (isFundoLiteral) {
             int l = Math.max(0, Math.min(100, light + 10));
             return hslToRgb(hue, sat, l);
@@ -88,6 +97,7 @@ public class ColorTheme {
     }
 
     public int getTextPrimary() {
+        if (modoPretoBranco) return isLightTheme ? 0xFF000000 : 0xFFFFFFFF;
         if (isFundoLiteral) {
             // Contraste por luminancia do fundo
             int bg = hslToRgb(hue, sat, light);
@@ -106,6 +116,7 @@ public class ColorTheme {
     }
 
     public int getTextSecondary() {
+        if (modoPretoBranco) return isLightTheme ? 0xFF444444 : 0xFFCCCCCC;
         if (isFundoLiteral) {
             int bg = hslToRgb(hue, sat, light);
             return isBgEscuro(bg) ? 0xFFCCCCCC : 0xFF555555;
@@ -115,11 +126,13 @@ public class ColorTheme {
     }
 
     public int getTextMuted() {
+        if (modoPretoBranco) return isLightTheme ? 0xFF777777 : 0xFF888888;
         if (isLightTheme) return hslToRgb(hue, sat * 0.10, 55);
         return hslToRgb(hue, sat * 0.10, 45);
     }
 
     public int getDivider() {
+        if (modoPretoBranco) return isLightTheme ? 0xFFCCCCCC : 0xFF333333;
         if (isLightTheme) return hslToRgb(hue, sat * 0.15, 80);
         return hslToRgb(hue, sat * 0.20, 25);
     }
@@ -141,18 +154,21 @@ public class ColorTheme {
 
     /** Sucesso (positivo) - tom claro do hue */
     public int getSuccess() {
+        if (modoPretoBranco) return isLightTheme ? 0xFF222222 : 0xFFDDDDDD;
         int base = isLightTheme ? (light + 15) : (light + 15);
         return hslToRgb(hue, Math.min(100, sat * 0.7), Math.max(20, Math.min(90, base)));
     }
 
     /** Erro (negativo) - tom escuro do hue */
     public int getError() {
+        if (modoPretoBranco) return isLightTheme ? 0xFF555555 : 0xFF999999;
         int base = isLightTheme ? (light - 15) : (light - 15);
         return hslToRgb(hue, Math.min(100, sat * 0.8), Math.max(15, Math.min(70, base)));
     }
 
     /** Neutro - meio termo */
     public int getNeutral() {
+        if (modoPretoBranco) return isLightTheme ? 0xFF666666 : 0xFFAAAAAA;
         return hslToRgb(hue, Math.min(100, sat * 0.4), light);
     }
 
@@ -162,6 +178,9 @@ public class ColorTheme {
     // ============================================================
 
     public int getCorMateria(String materia, String professor) {
+        if (modoPretoBranco) {
+            return isLightTheme ? 0xFFDDDDDD : 0xFF333333;
+        }
         if (isPadrao) return getCorMateriaPadrao(materia, professor);
         if (materia == null) return hslToRgb(hue, sat * 0.2, 20);
 

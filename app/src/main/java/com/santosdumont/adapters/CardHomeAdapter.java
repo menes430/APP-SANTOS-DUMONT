@@ -63,9 +63,10 @@ public class CardHomeAdapter extends RecyclerView.Adapter<CardHomeAdapter.VH> {
         h.img.setBackground(bgIcone);
         h.img.setElevation(4f);
 
-        // Instagram: mantem a cor original (sem tint)
-        // Os outros: tint branco (visivel no card escuro)
-        if ("instagram".equals(c.getIcone())) {
+        // Modo preto e branco: tudo neutro, inclusive icones coloridos
+        if (com.santosdumont.utils.ThemePrefs.isModoPretoBranco(ctx)) {
+            h.img.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        } else if ("instagram".equals(c.getIcone())) {
             h.img.setImageTintList(null);
         } else {
             h.img.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
